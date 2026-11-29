@@ -49,6 +49,12 @@ button{background:#2457c5;color:white;border:0;font-weight:bold;cursor:pointer}
 
 .dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
 .dashboard-stat{background:#f4f7fc;border:1px solid #e2e8f2;border-radius:10px;padding:13px;text-align:center}
+.dashboard-stat-button{font:inherit;color:inherit;cursor:pointer;width:100%;appearance:none;-webkit-appearance:none}
+.dashboard-stat-button:active,.dashboard-category-button:active{transform:scale(.985)}
+.dashboard-stat-button:focus-visible,.dashboard-category-button:focus-visible,.dashboard-recent-button:focus-visible{outline:2px solid #2457c5;outline-offset:2px}
+.dashboard-category-button{font:inherit;color:inherit;border:0;cursor:pointer}
+.dashboard-recent-button{cursor:pointer}
+.dashboard-recent-button:active{background:#f4f7fc;border-radius:8px}
 .dashboard-stat strong{display:block;font-size:25px;color:#2457c5;margin-top:4px}
 .dashboard-stat span{font-size:13px;color:#65758b}
 .dashboard-categories{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
@@ -304,12 +310,12 @@ button{background:#2457c5;color:white;border:0;font-weight:bold;cursor:pointer}
  <h3>📊 Dashboard</h3>
  <p class="small">আপনার নোটবুকের সংক্ষিপ্ত হিসাব</p>
  <div class="dashboard-grid">
-  <div class="dashboard-stat"><span>মোট নোট</span><strong id="dashTotal">০</strong></div>
-  <div class="dashboard-stat"><span>📌 পিন করা</span><strong id="dashPinned">০</strong></div>
-  <div class="dashboard-stat"><span>⭐ Favorite</span><strong id="dashFavorites">০</strong></div>
-  <div class="dashboard-stat"><span>🗑️ Trash</span><strong id="dashTrash">০</strong></div>
-  <div class="dashboard-stat"><span>📅 আজকের নোট</span><strong id="dashToday">০</strong></div>
-  <div class="dashboard-stat"><span>🔔 অপঠিত নোটিফিকেশন</span><strong id="dashUnreadNotifications">০</strong></div>
+  <button type="button" class="dashboard-stat dashboard-stat-button" onclick="dashboardOpenItems('all')" aria-label="সব নোট দেখুন"><span>মোট নোট</span><strong id="dashTotal">০</strong></button>
+  <button type="button" class="dashboard-stat dashboard-stat-button" onclick="dashboardOpenItems('pinned')" aria-label="পিন করা নোট দেখুন"><span>📌 পিন করা</span><strong id="dashPinned">০</strong></button>
+  <button type="button" class="dashboard-stat dashboard-stat-button" onclick="dashboardOpenItems('favorites')" aria-label="Favorite নোট দেখুন"><span>⭐ Favorite</span><strong id="dashFavorites">০</strong></button>
+  <button type="button" class="dashboard-stat dashboard-stat-button" onclick="dashboardOpenItems('trash')" aria-label="Trash দেখুন"><span>🗑️ Trash</span><strong id="dashTrash">০</strong></button>
+  <button type="button" class="dashboard-stat dashboard-stat-button" onclick="dashboardOpenItems('today')" aria-label="আজকের নোট দেখুন"><span>📅 আজকের নোট</span><strong id="dashToday">০</strong></button>
+  <button type="button" class="dashboard-stat dashboard-stat-button" onclick="dashboardOpenItems('unread')" aria-label="অপঠিত নোটিফিকেশন দেখুন"><span>🔔 অপঠিত নোটিফিকেশন</span><strong id="dashUnreadNotifications">০</strong></button>
  </div>
  <h4>ক্যাটাগরি অনুযায়ী</h4>
  <div id="dashCategories" class="dashboard-categories"></div>
@@ -1664,6 +1670,56 @@ async function refreshDashboardUnreadNotifications(){
  updateNotificationUnreadBadge(Number(count || 0));
 }
 
+function dashboardOpenItems(kind){
+ if(kind==="unread"){
+  showNotificationHistory();
+  return;
+ }
+ const dateFilter=$("dateFilter");
+ if(dateFilter) dateFilter.value="all";
+ showPocketView("notes");
+ if(kind==="trash"){
+  showTrash();
+  return;
+ }
+ showActive();
+ const search=$("search");
+ if(kind==="favorites"){
+  showFavorites();
+ }else if(kind==="pinned"){
+  if(search) search.value="pinned";
+  renderNotes();
+ }else if(kind==="today"){
+  if(dateFilter) dateFilter.value="today";
+  if(search) search.value="";
+  renderNotes();
+ }else{
+  if(dateFilter) dateFilter.value="all";
+  if(search) search.value="";
+  renderNotes();
+ }
+ const notesList=document.getElementById("notes");
+ const notesCard=notesList ? notesList.closest(".card") : null;
+ if(notesCard) notesCard.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function dashboardOpenCategory(category){
+ dashboardOpenItems("all");
+ const search=$("search");
+ if(search) search.value=String(category || "");
+ renderNotes();
+}
+
+function dashboardOpenRecentNote(noteId){
+ dashboardOpenItems("all");
+ const target=document.getElementById(noteCardElementId(noteId));
+ if(target){
+  target.scrollIntoView({behavior:"smooth",block:"center"});
+  const title=target.querySelector(".note-title-toggle");
+  if(title && title.getAttribute("aria-expanded")!=="true") title.click();
+ }
+}
+
 function renderDashboard(){
  const active=allNotes.filter(n=>!n.deleted_at);
  const trashed=allNotes.filter(n=>!!n.deleted_at);
@@ -1700,10 +1756,13 @@ function renderDashboard(){
    categoryBox.append(empty);
   }else{
    categories.forEach(([name,count])=>{
-    const chip=document.createElement("span");
-    chip.className="dashboard-category";
+    const chip=document.createElement("button");
+    chip.type="button";
+    chip.className="dashboard-category dashboard-category-button";
     chip.textContent=`${name}: ${count.toLocaleString("bn-BD")}`;
     chip.style.borderLeft=`4px solid ${getCategoryColor(name)}`;
+    chip.setAttribute("aria-label",`${name} ক্যাটাগরির নোট দেখুন`);
+    chip.addEventListener("click",()=>dashboardOpenCategory(name));
     categoryBox.append(chip);
    });
   }
@@ -1725,7 +1784,15 @@ function renderDashboard(){
   }else{
    recent.forEach(n=>{
     const item=document.createElement("div");
-    item.className="dashboard-recent";
+    item.className="dashboard-recent dashboard-recent-button";
+    item.setAttribute("role","button");
+    item.setAttribute("tabindex","0");
+    item.setAttribute("aria-label",(n.title || "শিরোনামহীন নোট")+" নোট খুলুন");
+    const openRecent=()=>dashboardOpenRecentNote(n.id);
+    item.addEventListener("click",openRecent);
+    item.addEventListener("keydown",event=>{
+     if(event.key==="Enter" || event.key===" "){event.preventDefault();openRecent();}
+    });
     const title=document.createElement("strong");
     title.textContent=(n.is_pinned ? "📌 " : "")+(n.title || "শিরোনামহীন নোট");
     const meta=document.createElement("span");
