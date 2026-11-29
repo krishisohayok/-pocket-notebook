@@ -2819,12 +2819,31 @@ function showPocketView(view){
   window.scrollTo({top:0,behavior:"smooth"});
  }
 }
+// Keep Dashboard and Settings in the browser history so Android Back returns
+// to the previous Pocket Notebook view instead of closing the app immediately.
+function pocketViewFromMenuTarget(targetId){
+ if(targetId==="dashboard") return "dashboard";
+ if(targetId==="pocketSettings") return "settings";
+ return "notes";
+}
 function navigatePocketMenu(targetId){
  closePocketMenu();
- if(targetId==="dashboard") showPocketView("dashboard");
- else if(targetId==="pocketSettings") showPocketView("settings");
- else showPocketView("notes");
+ const view=pocketViewFromMenuTarget(targetId);
+ const currentView=(history.state && history.state.pocketView) || "notes";
+ if(view!==currentView){
+  history.pushState({...((history.state && typeof history.state==="object")?history.state:{}),pocketView:view},"",location.href);
+ }
+ showPocketView(view);
 }
+// Mark the current app entry as Notes without changing the URL.
+try{
+ const initialState=(history.state && typeof history.state==="object")?history.state:{};
+ if(!initialState.pocketView) history.replaceState({...initialState,pocketView:"notes"},"",location.href);
+}catch(e){}
+window.addEventListener("popstate",event=>{
+ const view=event.state && event.state.pocketView;
+ showPocketView(view==="dashboard"||view==="settings"?view:"notes");
+});
 document.addEventListener("keydown",event=>{if(event.key==="Escape") closePocketMenu();});
 
 // Install controls: use the native PWA prompt when available, otherwise offer the APK.
