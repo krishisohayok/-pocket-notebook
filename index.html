@@ -321,12 +321,12 @@ button{background:#2457c5;color:white;border:0;font-weight:bold;cursor:pointer}
 <section class="card pocket-settings" id="pocketSettings" aria-label="Settings">
  <h3>⚙️ Settings / সেটিংস</h3>
  <p class="small">অ্যাপের তথ্য ও ব্যবহারের নীতিমালা</p>
- <a class="pocket-settings-link" href="https://krishisohayok.github.io/-pocket-notebook/privacy-policy.html" target="_blank" rel="noopener noreferrer">
+ <a class="pocket-settings-link" href="https://krishisohayok.github.io/-pocket-notebook/privacy-policy.html">
   <span class="pocket-settings-icon" aria-hidden="true">🛡️</span>
   <span class="pocket-settings-copy"><strong>Privacy Policy</strong><small>গোপনীয়তা নীতি পড়ুন</small></span>
   <span class="pocket-settings-arrow" aria-hidden="true">›</span>
  </a>
- <a class="pocket-settings-link" href="https://krishisohayok.github.io/-pocket-notebook/terms-and-conditions.html" target="_blank" rel="noopener noreferrer">
+ <a class="pocket-settings-link" href="https://krishisohayok.github.io/-pocket-notebook/terms-and-conditions.html">
   <span class="pocket-settings-icon" aria-hidden="true">📄</span>
   <span class="pocket-settings-copy"><strong>Terms &amp; Conditions</strong><small>ব্যবহারের শর্তাবলী</small></span>
   <span class="pocket-settings-arrow" aria-hidden="true">›</span>
@@ -380,7 +380,7 @@ button{background:#2457c5;color:white;border:0;font-weight:bold;cursor:pointer}
   </script>
   <script data-cfasync="false" src="https://bauval.org/22/660a2aab08c10353af3b08997499f34f"></script>
  </div>
- <a class="offers-button" href="https://asiafilm.org/4/5581ec290bedecb99050d72e5a812b5e" target="_blank" rel="noopener noreferrer">Offers দেখুন</a>
+ <a class="offers-button" href="https://asiafilm.org/4/5581ec290bedecb99050d72e5a812b5e">Offers দেখুন</a>
  <p class="offers-note">এই লিংকে বিজ্ঞাপন থাকতে পারে। ফিরে আসতে আগের ট্যাব বন্ধ করুন।</p>
 </div>
 <div class="card" id="noteEditorCard">
@@ -2829,10 +2829,12 @@ function pocketViewFromMenuTarget(targetId){
 function navigatePocketMenu(targetId){
  closePocketMenu();
  const view=pocketViewFromMenuTarget(targetId);
- const currentView=(history.state && history.state.pocketView) || "notes";
- if(view!==currentView){
-  history.pushState({...((history.state && typeof history.state==="object")?history.state:{}),pocketView:view},"",location.href);
- }
+ // Push an app-view history entry for every menu navigation, including My Notes.
+ // Android Back can then return to the previous in-app view instead of exiting.
+ try{
+  const currentState=(history.state && typeof history.state==="object")?history.state:{};
+  history.pushState({...currentState,pocketView:view},"",location.href);
+ }catch(e){}
  showPocketView(view);
 }
 // Mark the current app entry as Notes without changing the URL.
