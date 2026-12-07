@@ -406,7 +406,7 @@ button{background:#2457c5;color:white;border:0;font-weight:bold;cursor:pointer}
 <div class="card" style="background:#f7f9fd;border:1px solid #e2e8f2;margin:12px 0">
  <label class="color-label" for="reminderAt">⏰ Reminder তারিখ ও সময়</label>
  <input id="reminderAt" type="datetime-local">
- <p class="small">নির্ধারিত সময়ে নোটিফিকেশন পেতে নিচের অনুমতি দিন। Reminder কাজ করার সময় অ্যাপটি খোলা থাকতে হবে।</p>
+ <p class="small">নির্ধারিত সময়ে নোটিফিকেশন পেতে অনুমতি দিন। Android-এ অ্যালার্ম নোটিফিকেশনে ভাইব্রেশন, ৫ মিনিট Snooze এবং বন্ধ করার বোতাম থাকবে। ফোনের Notification ও Battery Settings-এর অনুমতি চালু রাখুন।</p>
  <button type="button" class="secondary" onclick="requestReminderPermission()">🔔 নোটিফিকেশনের অনুমতি দিন</button>
  <p id="reminderPermissionMsg" class="small"></p>
 </div>
@@ -518,6 +518,8 @@ let editingId = null;
 let trashMode = false;
 let favoriteMode = false;
 let pendingReminderNoteId = new URLSearchParams(location.search).get("reminderNote");
+let pendingSnoozeNoteId = new URLSearchParams(location.search).get("snoozeNote");
+let pendingSnoozeMinutes = Math.min(60, Math.max(1, Number(new URLSearchParams(location.search).get("snoozeMinutes") || 5)));
 
 const $ = id => document.getElementById(id);
 
@@ -638,9 +640,53 @@ async function openReminderNote(noteId){
  }catch(e){}
 }
 
+async function snoozeReminderNote(noteId, minutes=5){
+ if(!noteId || !currentUser) return;
+ minutes=Math.min(60,Math.max(1,Number(minutes)||5));
+ try{
+  if(!allNotes.length) await syncNotes();
+  const index=allNotes.findIndex(n=>String(n.id)===String(noteId) && !n.deleted_at);
+  if(index<0){
+   $("saveMsg").textContent="Snooze করার নোটটি পাওয়া যায়নি।";
+   return;
+  }
+  const updated={...allNotes[index],reminder_at:new Date(Date.now()+minutes*60000).toISOString()};
+  if(!navigator.onLine || String(noteId).startsWith("local-")){
+   updated._offlinePending=true;
+   allNotes[index]=updated;
+   saveOfflineNote(updated);
+  }else{
+   const {error}=await db.from("notes").update({reminder_at:updated.reminder_at})
+    .eq("id",noteId).eq("user_id",currentUser.id);
+   if(error) throw error;
+   allNotes[index]=updated;
+  }
+  try{
+   const key=reminderFiredKey();
+   const fired=JSON.parse(localStorage.getItem(key)||"[]").filter(id=>String(id)!==String(noteId));
+   localStorage.setItem(key,JSON.stringify(fired));
+  }catch(e){}
+  renderNotes();
+  $("saveMsg").textContent=`⏰ Snooze হয়েছে। ${minutes} মিনিট পরে আবার মনে করিয়ে দেব।`;
+ }catch(error){
+  console.error("Reminder snooze failed:",error);
+  $("saveMsg").textContent="Snooze করা যায়নি: "+(error.message||"আবার চেষ্টা করুন।");
+ }
+}
+
 window.addEventListener("message",event=>{
  const data=event.data;
- if(!data || data.type!=="OPEN_REMINDER_NOTE" || !data.noteId) return;
+ if(!data) return;
+ if(data.type==="SNOOZE_REMINDER" && data.noteId){
+  pendingSnoozeNoteId=String(data.noteId);
+  pendingSnoozeMinutes=Number(data.minutes)||5;
+  if(currentUser && !$("app").classList.contains("hidden")){
+   const id=pendingSnoozeNoteId; pendingSnoozeNoteId=null;
+   snoozeReminderNote(id,pendingSnoozeMinutes);
+  }
+  return;
+ }
+ if(data.type!=="OPEN_REMINDER_NOTE" || !data.noteId) return;
  pendingReminderNoteId=String(data.noteId);
  if(currentUser && !$("app").classList.contains("hidden")){
   openReminderNote(pendingReminderNoteId);
@@ -719,6 +765,15 @@ async function checkDueReminders(){
      body:note.title || "আপনার একটি নোটের সময় হয়েছে।",
      tag:"pocket-reminder-"+note.id,
      icon:"./pocket-notebook-192.png",
+     badge:"./pocket-notebook-192.png",
+     vibrate:[300,100,300,100,600],
+     requireInteraction:true,
+     renotify:true,
+     silent:false,
+     actions:[
+      {action:"snooze-5",title:"৫ মিনিট পরে"},
+      {action:"dismiss",title:"বন্ধ করুন"}
+     ],
      data:{noteId:String(note.id)}
     });
     firedSet.add(String(note.id));
@@ -937,6 +992,19 @@ async function enterNotebook(){
  await syncNotes();
  await refreshDashboardUnreadNotifications();
  startReminderChecks();
+
+ if(pendingSnoozeNoteId){
+  const snoozeId=pendingSnoozeNoteId;
+  const snoozeMinutes=pendingSnoozeMinutes;
+  pendingSnoozeNoteId=null;
+  await snoozeReminderNote(snoozeId,snoozeMinutes);
+  try{
+   const url=new URL(location.href);
+   url.searchParams.delete("snoozeNote");
+   url.searchParams.delete("snoozeMinutes");
+   history.replaceState({},"",url.pathname+url.search+url.hash);
+  }catch(e){}
+ }
 
  if(pendingReminderNoteId){
   const reminderId=pendingReminderNoteId;
