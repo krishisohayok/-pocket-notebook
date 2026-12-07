@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "pocket-notebook-cache-v1";
+const CACHE_NAME = "pocket-notebook-cache-v2";
 const APP_SCOPE = self.registration.scope;
 
 const APP_FILES = [
@@ -51,6 +51,14 @@ self.addEventListener("push", event => {
     body: data.body || "আপনার নোটের রিমাইন্ডার এসেছে।",
     icon: "./pocket-notebook-192.png",
     badge: "./pocket-notebook-192.png",
+    vibrate: [300, 100, 300, 100, 600],
+    requireInteraction: true,
+    renotify: true,
+    silent: false,
+    actions: [
+      { action: "snooze-5", title: "৫ মিনিট পরে" },
+      { action: "dismiss", title: "বন্ধ করুন" }
+    ],
 
     data: {
       noteId: data.noteId || null
@@ -71,12 +79,17 @@ self.addEventListener("notificationclick", event => {
   event.notification.close();
 
   const noteId = event.notification.data?.noteId;
+  const action = event.action || "open";
+  if (action === "dismiss") return;
 
   event.waitUntil((async () => {
-    // নোটের ID সহ অ্যাপের URL তৈরি
+    // Snooze requires the signed-in app to update the user's reminder safely.
     const url = new URL("./", APP_SCOPE);
 
-    if (noteId) {
+    if (noteId && action === "snooze-5") {
+      url.searchParams.set("snoozeNote", noteId);
+      url.searchParams.set("snoozeMinutes", "5");
+    } else if (noteId) {
       url.searchParams.set("reminderNote", noteId);
     }
 
@@ -96,7 +109,11 @@ self.addEventListener("notificationclick", event => {
           await client.navigate(targetUrl);
         } catch (error) {
           // Navigate ব্যর্থ হলে পুরোনো পদ্ধতিতে মেসেজ পাঠানো
-          client.postMessage({
+          client.postMessage(action === "snooze-5" ? {
+            type: "SNOOZE_REMINDER",
+            noteId: noteId || null,
+            minutes: 5
+          } : {
             type: "OPEN_REMINDER_NOTE",
             noteId: noteId || null
           });
@@ -203,3 +220,4 @@ self.addEventListener("fetch", event => {
     })
   );
 });
+    
