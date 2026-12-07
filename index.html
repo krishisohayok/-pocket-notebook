@@ -38,7 +38,7 @@ button{background:#2457c5;color:white;border:0;font-weight:bold;cursor:pointer}
 .danger{background:#c0392b}
 .restore{background:#218838}
 .note{border-left:5px solid #2457c5}
-.note h3{margin:4px 0}.note-title-toggle{width:auto;display:block;background:transparent;color:#2457c5;text-align:left;padding:4px 0;margin:4px 0;border:0;border-radius:0;font-size:18px;font-weight:bold;line-height:1.4}.note-title-toggle:focus-visible{outline:2px solid #2457c5;outline-offset:3px}
+.note h3{margin:4px 0}.note-content-select{display:block;width:100%;min-height:0;height:auto;margin:8px 0;padding:0;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;line-height:1.55;white-space:pre-wrap;overflow:hidden;resize:none;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}.note-title-toggle{width:auto;display:block;background:transparent;color:#2457c5;text-align:left;padding:4px 0;margin:4px 0;border:0;border-radius:0;font-size:18px;font-weight:bold;line-height:1.4}.note-title-toggle:focus-visible{outline:2px solid #2457c5;outline-offset:3px}
 .small{font-size:13px;color:#65758b}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .actions button{flex:1;min-width:90px}
@@ -515,6 +515,7 @@ const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser = null;
 let allNotes = [];
 let editingId = null;
+let openNoteId = null;
 let trashMode = false;
 let favoriteMode = false;
 let pendingReminderNoteId = new URLSearchParams(location.search).get("reminderNote");
@@ -1874,6 +1875,7 @@ function renderDashboard(){
 }
 
 function renderNotes(){
+ openNoteId=null;
  renderDashboard();
  const rawQuery=$("search").value.trim().toLocaleLowerCase();
  const terms=rawQuery.split(/\\s+/).filter(Boolean);
@@ -2004,16 +2006,39 @@ function renderNotes(){
   h.textContent="▸ "+(n.title || "শিরোনামহীন নোট");
   h.setAttribute("aria-expanded","false");
 
-  const p=document.createElement("p");
-  p.textContent=n.content || "";
+  const p=document.createElement("textarea");
+  p.className="note-content-select";
+  p.value=n.content || "";
+  p.readOnly=true;
+  p.setAttribute("aria-label",(n.title || "নোট")+" — নোটের লেখা");
   p.hidden=true;
+  p.rows=1;
   p.id=noteCardElementId(n.id)+"-content";
+  p.addEventListener("input",()=>{p.style.height="auto";p.style.height=p.scrollHeight+"px";});
   h.setAttribute("aria-controls",p.id);
   h.addEventListener("click",()=>{
    const isOpen=!p.hidden;
+   if(openNoteId && String(openNoteId)!==String(n.id)){
+    const previous=document.getElementById(noteCardElementId(openNoteId));
+    if(previous){
+     const previousContent=previous.querySelector(".note-content-select");
+     const previousTitle=previous.querySelector(".note-title-toggle");
+     if(previousContent) previousContent.hidden=true;
+     if(previousTitle){
+      previousTitle.setAttribute("aria-expanded","false");
+      const previousNote=allNotes.find(item=>String(item.id)===String(openNoteId));
+      previousTitle.textContent="▸ "+((previousNote && previousNote.title) || "শিরোনামহীন নোট");
+     }
+    }
+   }
    p.hidden=isOpen;
+   openNoteId=isOpen?null:n.id;
    h.setAttribute("aria-expanded",String(!isOpen));
    h.textContent=(isOpen ? "▸ " : "▾ ")+(n.title || "শিরোনামহীন নোট");
+   if(!isOpen){
+    p.style.height="auto";
+    p.style.height=Math.max(p.scrollHeight,24)+"px";
+   }
   });
 
   const small=document.createElement("p");
