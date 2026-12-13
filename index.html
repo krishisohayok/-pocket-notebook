@@ -351,6 +351,17 @@ button{background:#2457c5;color:white;border:0;font-weight:bold;cursor:pointer}
 <section class="card pocket-settings" id="pocketSettings" aria-label="Settings">
  <h3>⚙️ Settings / সেটিংস</h3>
  <p class="small">অ্যাপের তথ্য ও ব্যবহারের নীতিমালা</p>
+ <div class="pocket-settings-link" style="display:block">
+  <span class="pocket-settings-copy">
+   <strong data-pn-lang-label>🌐 Language / ভাষা</strong>
+   <small data-pn-lang-help>অ্যাপের ভাষা নির্বাচন করুন</small>
+  </span>
+  <select id="pocketLanguageSelect" aria-label="Language / ভাষা" style="margin:10px 0 0">
+   <option value="bn">বাংলা</option>
+   <option value="hi">हिन्दी</option>
+   <option value="en">English</option>
+  </select>
+ </div>
  <a class="pocket-settings-link" href="https://krishisohayok.github.io/-pocket-notebook/privacy-policy.html">
   <span class="pocket-settings-icon" aria-hidden="true">🛡️</span>
   <span class="pocket-settings-copy"><strong>Privacy Policy</strong><small>গোপনীয়তা নীতি পড়ুন</small></span>
@@ -1237,6 +1248,7 @@ async function startApp(user){
  const menuToggle=document.getElementById("pocketMenuToggle");
  if(menuToggle) menuToggle.style.display="none";
  currentUser=user;
+ applyPocketLanguage(getPocketLanguage());
 
  allNotes=[];
 
@@ -3090,6 +3102,624 @@ try{
  if(standaloneQuery.addEventListener) standaloneQuery.addEventListener("change",updatePocketInstallButton);
  else if(standaloneQuery.addListener) standaloneQuery.addListener(updatePocketInstallButton);
 }catch(e){}
+
+// ------------------------------------------------------------
+// Pocket Notebook multilingual interface (Bengali / Hindi / English)
+// Language preference is stored separately for each signed-in user.
+// ------------------------------------------------------------
+const POCKET_I18N = {
+ bn: {},
+ hi: {
+  "আপনার ব্যক্তিগত ডিজিটাল নোটবুক":"आपकी निजी डिजिटल नोटबुक",
+  "মেনু খুলুন":"मेनू खोलें","Dashboard":"डैशबोर्ड","Settings / সেটিংস":"सेटिंग्स",
+  "My Notes / আমার নোট":"मेरे नोट्स","Android App ডাউনলোড":"Android ऐप डाउनलोड",
+  "আপনার নোটবুকে স্বাগতম":"आपकी नोटबुक में स्वागत है",
+  "আপনার নোট নিরাপদে সংরক্ষণ করতে লগইন করুন।":"अपने नोट सुरक्षित रखने के लिए लॉग इन करें।",
+  "লগইন":"लॉग इन","নতুন অ্যাকাউন্ট":"नया खाता","ইমেইল ঠিকানা":"ईमेल पता",
+  "আপনার ইমেইল লিখুন":"अपना ईमेल दर्ज करें","পাসওয়ার্ড":"पासवर्ड",
+  "পাসওয়ার্ড লিখুন":"पासवर्ड दर्ज करें","দেখুন":"दिखाएँ","লুকান":"छिपाएँ",
+  "নতুন অ্যাকাউন্ট তৈরি করুন":"नया खाता बनाएँ",
+  "ইমেইল ও পাসওয়ার্ড দিয়ে আপনার অ্যাকাউন্ট খুলুন।":"ईमेल और पासवर्ड से अपना खाता बनाएँ।",
+  "আপনার নোটবুকে প্রবেশ করতে লগইন করুন।":"अपनी नोटबुक में लॉग इन करें।",
+  "অ্যাকাউন্ট তৈরি করুন":"खाता बनाएँ","লগইন করুন":"लॉग इन करें",
+  "কমপক্ষে ৬ অক্ষরের একটি পাসওয়ার্ড দিন।":"कम से कम 6 अक्षरों का पासवर्ड दर्ज करें।",
+  "আপনার অ্যাকাউন্টের নোট অন্য ব্যবহারকারীর কাছ থেকে আলাদা থাকবে।":"आपके खाते के नोट अन्य उपयोगकर्ताओं से अलग रहेंगे।",
+  "🔐 Pocket Notebook Lock":"🔐 Pocket Notebook लॉक",
+  "আপনার PIN সেট করুন":"अपना PIN सेट करें","৬ সংখ্যার PIN":"6 अंकों का PIN",
+  "আবার PIN লিখুন":"PIN फिर से दर्ज करें","আপনার PIN লিখুন":"अपना PIN दर्ज करें",
+  "PIN সংরক্ষণ করুন":"PIN सहेजें","Unlock করুন":"अनलॉक करें",
+  "PIN ভুলে গেছেন?":"PIN भूल गए?","🔐 PIN পুনরুদ্ধার":"🔐 PIN पुनर्प्राप्ति",
+  "ইমেইলে OTP পাঠান":"ईमेल पर OTP भेजें","৮ সংখ্যার OTP লিখুন":"8 अंकों का OTP दर्ज करें",
+  "OTP যাচাই করুন":"OTP सत्यापित करें","নতুন ৬ সংখ্যার PIN":"नया 6 अंकों का PIN",
+  "আবার নতুন PIN লিখুন":"नया PIN फिर से दर्ज करें","নতুন PIN সংরক্ষণ করুন":"नया PIN सहेजें",
+  "ফিরে যান":"वापस जाएँ","PIN পরিবর্তন করুন":"PIN बदलें",
+  "পুরোনো PIN লিখুন":"पुराना PIN दर्ज करें","নতুন PIN আবার লিখুন":"नया PIN फिर से दर्ज करें",
+  "বাতিল":"रद्द करें","লগআউট":"लॉग आउट","স্বাগতম, ব্যবহারকারী":"स्वागत है, उपयोगकर्ता",
+  "📊 Dashboard":"📊 डैशबोर्ड","আপনার নোটবুকের সংক্ষিপ্ত হিসাব":"आपकी नोटबुक का संक्षिप्त विवरण",
+  "মোট নোট":"कुल नोट","📌 পিন করা":"📌 पिन किए गए","⭐ Favorite":"⭐ पसंदीदा",
+  "🗑️ Trash":"🗑️ ट्रैश","📅 আজকের নোট":"📅 आज के नोट",
+  "🔔 অপঠিত নোটিফিকেশন":"🔔 अपठित सूचनाएँ","ক্যাটাগরি অনুযায়ী":"श्रेणी के अनुसार",
+  "🕒 সাম্প্রতিক নোট":"🕒 हाल के नोट","এখনও কোনো নোট নেই।":"अभी कोई नोट नहीं है।",
+  "⚙️ Settings / সেটিংস":"⚙️ सेटिंग्स","অ্যাপের তথ্য ও ব্যবহারের নীতিমালা":"ऐप की जानकारी और उपयोग नीतियाँ",
+  "🌐 Language / ভাষা":"🌐 भाषा","অ্যাপের ভাষা নির্বাচন করুন":"ऐप की भाषा चुनें",
+  "গোপনীয়তা নীতি পড়ুন":"गोपनीयता नीति पढ़ें","ব্যবহারের শর্তাবলী":"उपयोग की शर्तें",
+  "💙 Support Pocket Notebook":"💙 Pocket Notebook का समर्थन करें",
+  "এই অ্যাপটি আপনার কাজে লাগলে, ইচ্ছা হলে স্বেচ্ছায় সামান্য সহায়তা করতে পারেন। আপনার সহায়তা অ্যাপটি উন্নত করতে উৎসাহ দেবে।":"यदि यह ऐप आपके काम आता है, तो आप स्वेच्छा से सहयोग कर सकते हैं। आपका सहयोग ऐप को बेहतर बनाने में मदद करेगा।",
+  "💙 Support করুন":"💙 सहयोग करें","📋 UPI ID কপি করুন":"📋 UPI ID कॉपी करें",
+  "📲 Install Pocket Notebook":"📲 Pocket Notebook इंस्टॉल करें",
+  "অ্যাপটি আপনার ফোনে ইনস্টল করে সহজে ব্যবহার করুন।":"ऐप को अपने फ़ोन में इंस्टॉल करके आसानी से इस्तेमाल करें।",
+  "📲 Install করুন":"📲 इंस्टॉल करें","ইনস্টল করা থাকলে এই অপশনটি স্বয়ংক্রিয়ভাবে লুকানো থাকবে।":"इंस्टॉल होने पर यह विकल्प अपने आप छिप जाएगा।",
+  "ইন্টারনেট সংযোগ যাচাই হচ্ছে...":"इंटरनेट कनेक्शन जाँचा जा रहा है...",
+  "নতুন নোট লিখুন":"नया नोट लिखें","নোটের শিরোনাম":"नोट का शीर्षक",
+  "আপনার নোট লিখুন...":"अपना नोट लिखें...","নোট সংরক্ষণ করুন":"नोट सहेजें",
+  "এডিট বাতিল করুন":"संपादन रद्द करें","📒 আমার নোট":"📒 मेरे नोट्स",
+  "আমার নোট":"मेरे नोट्स","🗑️ Trash":"🗑️ ट्रैश",
+  "শিরোনাম, লেখা বা ক্যাটাগরি দিয়ে খুঁজুন...":"शीर्षक, सामग्री या श्रेणी से खोजें...",
+  "✖ মুছুন":"✖ साफ़ करें","📅 তারিখ অনুযায়ী:":"📅 तारीख के अनुसार:",
+  "সব তারিখ":"सभी तारीखें","আজকের নোট":"आज के नोट","গতকালের নোট":"कल के नोट",
+  "গত ৭ দিনের নোট":"पिछले 7 दिनों के नोट","নির্দিষ্ট তারিখ":"विशिष्ट तारीख",
+  "↕️ নোট সাজান:":"↕️ नोट क्रमबद्ध करें:","নতুন নোট আগে":"नए नोट पहले",
+  "পুরোনো নোট আগে":"पुराने नोट पहले","নামের ক্রমে (A–Z)":"नाम के क्रम में (A–Z)",
+  "📌 পিন করা নোট সবসময় তালিকার উপরে থাকবে।":"📌 पिन किए गए नोट हमेशा सूची में सबसे ऊपर रहेंगे।",
+  "📥 Backup & Export":"📥 बैकअप और निर्यात","📥 সব নোট Backup করুন":"📥 सभी नोट्स का बैकअप लें",
+  "পুরোনো Backup ফিরিয়ে আনুন":"पुराना बैकअप पुनर्स्थापित करें",
+  "আপনার Backup ফাইল নির্বাচন করুন।":"अपनी बैकअप फ़ाइल चुनें।",
+  "🔔 Notification History":"🔔 सूचना इतिहास","ফিরে যান":"वापस जाएँ",
+  "আপনার অ্যাকাউন্টে আসা রিমাইন্ডার নোটিফিকেশনগুলো এখানে থাকবে।":"आपके खाते में आए रिमाइंडर यहाँ दिखाई देंगे।",
+  "↻ Refresh":"↻ रीफ़्रेश","সব পঠিত করুন":"सभी को पढ़ा हुआ चिह्नित करें",
+  "ব্যক্তিগত":"व्यक्तिगत","কাজ":"काम","পড়াশোনা":"पढ़ाई","কৃষি":"कृषि","অন্যান্য":"अन्य",
+  "সাদা":"सफ़ेद","হলুদ":"पीला","সবুজ":"हरा","নীল":"नीला","গোলাপি":"गुलाबी","বেগুনি":"बैंगनी",
+  "📎 ছবি বা PDF ফাইল সংযুক্ত করুন":"📎 फ़ोटो या PDF फ़ाइल जोड़ें",
+  "একাধিক ছবি বা ফাইল নির্বাচন করতে পারবেন।":"आप कई फ़ोटो या फ़ाइलें चुन सकते हैं।",
+  "⏰ Reminder তারিখ ও সময়":"⏰ रिमाइंडर की तारीख और समय",
+  "নির্ধারিত সময়ে নোটিফিকেশন পেতে অনুমতি দিন। Android-এ অ্যালার্ম নোটিফিকেশনে ভাইব্রেশন, ৫ মিনিট Snooze এবং বন্ধ করার বোতাম থাকবে। ফোনের Notification ও Battery Settings-এর অনুমতি চালু রাখুন।":"निर्धारित समय पर सूचना पाने की अनुमति दें। Android पर रिमाइंडर में कंपन, 5 मिनट बाद याद दिलाने और बंद करने का विकल्प होगा। फ़ोन की Notification और Battery Settings में अनुमति चालू रखें।",
+  "🔔 নোটিফিকেশনের অনুমতি দিন":"🔔 सूचना की अनुमति दें",
+  "🎨 নোটের রং নির্বাচন করুন":"🎨 नोट का रंग चुनें",
+  "📌 পিন করা নোট সবসময় তালিকার উপরে থাকবে।":"📌 पिन किए गए नोट सूची में सबसे ऊपर रहेंगे।"
+ },
+ en: {
+  "আপনার ব্যক্তিগত ডিজিটাল নোটবুক":"Your personal digital notebook",
+  "মেনু খুলুন":"Open menu","Dashboard":"Dashboard","Settings / সেটিংস":"Settings",
+  "My Notes / আমার নোট":"My Notes","Android App ডাউনলোড":"Download Android App",
+  "আপনার নোটবুকে স্বাগতম":"Welcome to your notebook",
+  "আপনার নোট নিরাপদে সংরক্ষণ করতে লগইন করুন।":"Log in to keep your notes safe.",
+  "লগইন":"Login","নতুন অ্যাকাউন্ট":"New account","ইমেইল ঠিকানা":"Email address",
+  "আপনার ইমেইল লিখুন":"Enter your email","পাসওয়ার্ড":"Password",
+  "পাসওয়ার্ড লিখুন":"Enter your password","দেখুন":"Show","লুকান":"Hide",
+  "নতুন অ্যাকাউন্ট তৈরি করুন":"Create a new account",
+  "ইমেইল ও পাসওয়ার্ড দিয়ে আপনার অ্যাকাউন্ট খুলুন।":"Create your account with an email and password.",
+  "আপনার নোটবুকে প্রবেশ করতে লগইন করুন।":"Log in to access your notebook.",
+  "অ্যাকাউন্ট তৈরি করুন":"Create account","লগইন করুন":"Log in",
+  "কমপক্ষে ৬ অক্ষরের একটি পাসওয়ার্ড দিন।":"Enter a password with at least 6 characters.",
+  "আপনার অ্যাকাউন্টের নোট অন্য ব্যবহারকারীর কাছ থেকে আলাদা থাকবে।":"Your account's notes stay separate from other users.",
+  "🔐 Pocket Notebook Lock":"🔐 Pocket Notebook Lock",
+  "আপনার PIN সেট করুন":"Set your PIN","৬ সংখ্যার PIN":"6-digit PIN",
+  "আবার PIN লিখুন":"Enter PIN again","আপনার PIN লিখুন":"Enter your PIN",
+  "PIN সংরক্ষণ করুন":"Save PIN","Unlock করুন":"Unlock",
+  "PIN ভুলে গেছেন?":"Forgot PIN?","🔐 PIN পুনরুদ্ধার":"🔐 PIN recovery",
+  "ইমেইলে OTP পাঠান":"Send OTP by email","৮ সংখ্যার OTP লিখুন":"Enter 8-digit OTP",
+  "OTP যাচাই করুন":"Verify OTP","নতুন ৬ সংখ্যার PIN":"New 6-digit PIN",
+  "আবার নতুন PIN লিখুন":"Enter new PIN again","নতুন PIN সংরক্ষণ করুন":"Save new PIN",
+  "ফিরে যান":"Go back","PIN পরিবর্তন করুন":"Change PIN",
+  "পুরোনো PIN লিখুন":"Enter old PIN","নতুন PIN আবার লিখুন":"Enter new PIN again",
+  "বাতিল":"Cancel","লগআউট":"Log out","স্বাগতম, ব্যবহারকারী":"Welcome, User",
+  "📊 Dashboard":"📊 Dashboard","আপনার নোটবুকের সংক্ষিপ্ত হিসাব":"Your notebook at a glance",
+  "মোট নোট":"Total notes","📌 পিন করা":"📌 Pinned","⭐ Favorite":"⭐ Favorites",
+  "🗑️ Trash":"🗑️ Trash","📅 আজকের নোট":"📅 Today's notes",
+  "🔔 অপঠিত নোটিফিকেশন":"🔔 Unread notifications","ক্যাটাগরি অনুযায়ী":"By category",
+  "🕒 সাম্প্রতিক নোট":"🕒 Recent notes","এখনও কোনো নোট নেই।":"No notes yet.",
+  "⚙️ Settings / সেটিংস":"⚙️ Settings","অ্যাপের তথ্য ও ব্যবহারের নীতিমালা":"App information and policies",
+  "🌐 Language / ভাষা":"🌐 Language","অ্যাপের ভাষা নির্বাচন করুন":"Choose the app language",
+  "গোপনীয়তা নীতি পড়ুন":"Read the privacy policy","ব্যবহারের শর্তাবলী":"Terms of use",
+  "💙 Support Pocket Notebook":"💙 Support Pocket Notebook",
+  "এই অ্যাপটি আপনার কাজে লাগলে, ইচ্ছা হলে স্বেচ্ছায় সামান্য সহায়তা করতে পারেন। আপনার সহায়তা অ্যাপটি উন্নত করতে উৎসাহ দেবে।":"If you find this app useful, you may optionally support its improvement.",
+  "💙 Support করুন":"💙 Support","📋 UPI ID কপি করুন":"📋 Copy UPI ID",
+  "📲 Install Pocket Notebook":"📲 Install Pocket Notebook",
+  "অ্যাপটি আপনার ফোনে ইনস্টল করে সহজে ব্যবহার করুন।":"Install the app on your phone for easy access.",
+  "📲 Install করুন":"📲 Install","ইনস্টল করা থাকলে এই অপশনটি স্বয়ংক্রিয়ভাবে লুকানো থাকবে।":"This option is hidden automatically when installed.",
+  "ইন্টারনেট সংযোগ যাচাই হচ্ছে...":"Checking internet connection...",
+  "নতুন নোট লিখুন":"Write a new note","নোটের শিরোনাম":"Note title",
+  "আপনার নোট লিখুন...":"Write your note...","নোট সংরক্ষণ করুন":"Save note",
+  "এডিট বাতিল করুন":"Cancel editing","📒 আমার নোট":"📒 My Notes",
+  "আমার নোট":"My Notes","শিরোনাম, লেখা বা ক্যাটাগরি দিয়ে খুঁজুন...":"Search by title, content, or category...",
+  "✖ মুছুন":"✖ Clear","📅 তারিখ অনুযায়ী:":"📅 Filter by date:",
+  "সব তারিখ":"All dates","আজকের নোট":"Today's notes","গতকালের নোট":"Yesterday's notes",
+  "গত ৭ দিনের নোট":"Last 7 days","নির্দিষ্ট তারিখ":"Specific date",
+  "↕️ নোট সাজান:":"↕️ Sort notes:","নতুন নোট আগে":"Newest first",
+  "পুরোনো নোট আগে":"Oldest first","নামের ক্রমে (A–Z)":"Title (A–Z)",
+  "📌 পিন করা নোট সবসময় তালিকার উপরে থাকবে।":"📌 Pinned notes always appear at the top.",
+  "📥 Backup & Export":"📥 Backup & Export","📥 সব নোট Backup করুন":"📥 Back up all notes",
+  "পুরোনো Backup ফিরিয়ে আনুন":"Restore an old backup",
+  "আপনার Backup ফাইল নির্বাচন করুন।":"Choose your backup file.",
+  "🔔 Notification History":"🔔 Notification History","ফিরে যান":"Go back",
+  "আপনার অ্যাকাউন্টে আসা রিমাইন্ডার নোটিফিকেশনগুলো এখানে থাকবে।":"Reminders received by your account will appear here.",
+  "↻ Refresh":"↻ Refresh","সব পঠিত করুন":"Mark all as read",
+  "ব্যক্তিগত":"Personal","কাজ":"Work","পড়াশোনা":"Study","কৃষি":"Farming","অন্যান্য":"Other",
+  "সাদা":"White","হলুদ":"Yellow","সবুজ":"Green","নীল":"Blue","গোলাপি":"Pink","বেগুনি":"Purple",
+  "📎 ছবি বা PDF ফাইল সংযুক্ত করুন":"📎 Attach photos or PDF files",
+  "একাধিক ছবি বা ফাইল নির্বাচন করতে পারবেন।":"You can select multiple photos or files.",
+  "⏰ Reminder তারিখ ও সময়":"⏰ Reminder date and time",
+  "নির্ধারিত সময়ে নোটিফিকেশন পেতে অনুমতি দিন। Android-এ অ্যালার্ম নোটিফিকেশনে ভাইব্রেশন, ৫ মিনিট Snooze এবং বন্ধ করার বোতাম থাকবে। ফোনের Notification ও Battery Settings-এর অনুমতি চালু রাখুন।":"Allow notifications to receive reminders on time. Android reminders include vibration, a 5-minute snooze, and a dismiss option. Enable notification and battery permissions in your phone settings.",
+  "🔔 নোটিফিকেশনের অনুমতি দিন":"🔔 Allow notifications",
+  "🎨 নোটের রং নির্বাচন করুন":"🎨 Choose note color"
+ }
+};
+
+// Extended translations for dynamic messages, note actions, reminders and sync status.
+Object.assign(POCKET_I18N.hi, {
+  "আগে অ্যাকাউন্টে লগইন করুন।": "पहले अपने खाते में लॉग इन करें।",
+  "এই Browser-এ Push Notification সমর্থিত নয়।": "यह ब्राउज़र Push Notification का समर्थन नहीं करता।",
+  "Push Subscription-এর তথ্য পাওয়া যায়নি।": "Push Subscription की जानकारी नहीं मिली।",
+  "Reminder-এর নোটটি এই অ্যাকাউন্টে পাওয়া যায়নি।": "इस खाते में रिमाइंडर वाला नोट नहीं मिला।",
+  "🔔 Reminder-এর নোটটি দেখানো হচ্ছে।": "🔔 रिमाइंडर वाला नोट दिखाया जा रहा है।",
+  "Snooze করার নোটটি পাওয়া যায়নি।": "Snooze करने वाला नोट नहीं मिला।",
+  "⏰ Snooze হয়েছে। ${minutes} মিনিট পরে আবার মনে করিয়ে দেব।": "⏰ Snooze हो गया। ${minutes} मिनट बाद फिर याद दिलाएँगे।",
+  "Snooze করা যায়নি:": "Snooze नहीं हो सका:",
+  "আবার চেষ্টা করুন।": "फिर से कोशिश करें।",
+  "আগে লগইন করুন।": "पहले लॉग इन करें।",
+  "এই Browser-এ Notification সমর্থিত নয়।": "यह ब्राउज़र Notification का समर्थन नहीं करता।",
+  "নোটিফিকেশনের অনুমতি দেওয়া হয়নি। Browser Settings থেকে অনুমতি দিন।": "सूचनाओं की अनुमति नहीं मिली। ब्राउज़र Settings में अनुमति दें।",
+  "Push Notification চালু হচ্ছে...": "Push Notification चालू हो रहा है...",
+  "সফল! আপনার ডিভাইসে Push Notification চালু হয়েছে। ❤️": "सफल! आपके डिवाइस पर Push Notification चालू हो गया है। ❤️",
+  "Push চালু করা যায়নি:": "Push चालू नहीं हो सका:",
+  "আপনার একটি নোটের সময় হয়েছে।": "आपके एक नोट का निर्धारित समय हो गया है।",
+  "৫ মিনিট পরে": "5 मिनट बाद",
+  "বন্ধ করুন": "बंद करें",
+  "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়। আবার চেষ্টা করুন।": "ईमेल या पासवर्ड सही नहीं है। फिर से कोशिश करें।",
+  "আপনার ইমেইল যাচাই করা হয়নি। ইনবক্সে পাঠানো যাচাইকরণ লিংকে চাপ দিন।": "आपका ईमेल सत्यापित नहीं है। इनबॉक्स में भेजे गए सत्यापन लिंक पर क्लिक करें।",
+  "এই ইমেইল দিয়ে আগে থেকেই অ্যাকাউন্ট রয়েছে। লগইন করুন।": "इस ईमेल से पहले से खाता मौजूद है। लॉग इन करें।",
+  "পাসওয়ার্ড সংক্রান্ত সমস্যা হয়েছে। অন্তত ৬ অক্ষরের পাসওয়ার্ড দিন।": "पासवर्ड में समस्या है। कम से कम 6 अक्षरों का पासवर्ड दें।",
+  "ইমেইল ঠিকানাটি পরীক্ষা করে আবার চেষ্টা করুন।": "ईमेल पता जाँचें और फिर कोशिश करें।",
+  "কাজটি সম্পন্ন হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।": "काम पूरा नहीं हुआ। इंटरनेट कनेक्शन जाँचकर फिर कोशिश करें।",
+  "সঠিক ইমেইল এবং অন্তত ৬ অক্ষরের পাসওয়ার্ড দিন।": "सही ईमेल और कम से कम 6 अक्षरों का पासवर्ड दें।",
+  "অ্যাকাউন্ট তৈরি হচ্ছে...": "खाता बनाया जा रहा है...",
+  "অ্যাকাউন্ট তৈরি হয়েছে।": "खाता बन गया है।",
+  "অ্যাকাউন্ট তৈরি হয়েছে। আপনার ইমেইলে পাঠানো যাচাইকরণ লিংকে চাপ দিন।": "खाता बन गया है। अपने ईमेल पर भेजे गए सत्यापन लिंक पर क्लिक करें।",
+  "আপনার ইমেইল ও পাসওয়ার্ড লিখুন।": "अपना ईमेल और पासवर्ड दर्ज करें।",
+  "লগইন হচ্ছে...": "लॉग इन हो रहा है...",
+  "লগইন সফল!": "लॉग इन सफल!",
+  "আবার খুলতে আপনার PIN দিন।": "फिर से खोलने के लिए अपना PIN दर्ज करें।",
+  "৬ সংখ্যার PIN দিন।": "6 अंकों का PIN दर्ज करें।",
+  "দুটি PIN মিলছে না।": "दोनों PIN मेल नहीं खाते।",
+  "PIN সফলভাবে সংরক্ষিত!": "PIN सफलतापूर्वक सहेजा गया!",
+  "PIN সংরক্ষণ করা যায়নি।": "PIN सहेजा नहीं जा सका।",
+  "সঠিক ৬ সংখ্যার PIN দিন।": "सही 6 अंकों का PIN दर्ज करें।",
+  "PIN তথ্য পাওয়া যায়নি।": "PIN की जानकारी नहीं मिली।",
+  "ভুল PIN! আবার চেষ্টা করুন।": "गलत PIN! फिर से कोशिश करें।",
+  "PIN যাচাই করা যায়নি।": "PIN सत्यापित नहीं हो सका।",
+  "পুরোনো ৬ সংখ্যার PIN দিন।": "पुराना 6 अंकों का PIN दर्ज करें।",
+  "নতুন ৬ সংখ্যার PIN দিন।": "नया 6 अंकों का PIN दर्ज करें।",
+  "নতুন PIN দুটি মিলছে না।": "दोनों नए PIN मेल नहीं खाते।",
+  "নতুন PIN পুরোনো PIN থেকে আলাদা দিন।": "नया PIN पुराने PIN से अलग रखें।",
+  "পুরোনো PIN তথ্য পাওয়া যায়নি।": "पुराने PIN की जानकारी नहीं मिली।",
+  "পুরোনো PIN ভুল হয়েছে।": "पुराना PIN गलत है।",
+  "নতুন PIN সফলভাবে পরিবর্তন হয়েছে!": "नया PIN सफलतापूर्वक बदल दिया गया!",
+  "PIN পরিবর্তন করা যায়নি। আবার চেষ্টা করুন।": "PIN नहीं बदला जा सका। फिर से कोशिश करें।",
+  "আপনার PIN লিখুন": "अपना PIN दर्ज करें",
+  "আপনার ৬ সংখ্যার PIN সেট করুন": "अपना 6 अंकों का PIN सेट करें",
+  "অফলাইন সংরক্ষণের জায়গা পূর্ণ। কিছু নোট Backup করুন।": "ऑफ़लाइन स्टोरेज भर गया है। कुछ नोट्स का बैकअप लें।",
+  "অফলাইন নোট Sync হয়নি:": "ऑफ़लाइन नोट Sync नहीं हुए:",
+  "অফলাইন পরিবর্তন Sync হয়নি:": "ऑफ़लाइन बदलाव Sync नहीं हुए:",
+  "মুছে ফেলার পরিবর্তন Sync হয়নি:": "हटाने के बदलाव Sync नहीं हुए:",
+  "আপনি Offline আছেন। সংরক্ষিত লেখা নোট দেখানো হচ্ছে।": "आप Offline हैं। सहेजे गए टेक्स्ट नोट दिखाए जा रहे हैं।",
+  "ক্লাউডে সংযোগ হয়নি। অফলাইনে থাকা নোট দেখানো হচ্ছে।": "क्लाउड से कनेक्शन नहीं हुआ। ऑफ़लाइन नोट दिखाए जा रहे हैं।",
+  "Reminder-এর জন্য ভবিষ্যতের তারিখ ও সময় নির্বাচন করুন।": "रिमाइंडर के लिए भविष्य की तारीख और समय चुनें।",
+  "আগে কিছু লিখুন বা ফাইল নির্বাচন করুন।": "पहले कुछ लिखें या कोई फ़ाइल चुनें।",
+  "ফাইলের আকার ১০ MB-এর বেশি হতে পারবে না:": "फ़ाइल का आकार 10 MB से अधिक नहीं हो सकता:",
+  "শিরোনামহীন নোট": "बिना शीर्षक का नोट",
+  "এডিট করার নোটটি পাওয়া যায়নি। আবার Sync করুন।": "संपादन के लिए नोट नहीं मिला। फिर से Sync करें।",
+  "লেখাটি এই ডিভাইসে Offline-এ সংরক্ষিত হয়েছে। ছবি/PDF সংযুক্ত করতে Internet চালু হলে নোটটি এডিট করে ফাইল যোগ করুন।": "यह टेक्स्ट इस डिवाइस पर Offline सहेजा गया है। फ़ोटो/PDF जोड़ने के लिए Internet चालू होने पर नोट संपादित करें।",
+  "লেখাটি এই ডিভাইসে Offline-এ সংরক্ষিত হয়েছে। Internet এলে নিজে থেকেই Sync হবে।": "टेक्स्ट इस डिवाइस पर Offline सहेजा गया है। Internet आने पर अपने आप Sync होगा।",
+  "Cloud-এ সংরক্ষণ হয়নি; লেখাটি এই ডিভাইসে রাখা হয়েছে। Internet এলে Sync হবে। ছবি/PDF পরে যোগ করুন।": "Cloud में सहेजा नहीं गया; टेक्स्ट इस डिवाइस पर रखा गया है। Internet आने पर Sync होगा। फ़ोटो/PDF बाद में जोड़ें।",
+  "নোট সংরক্ষিত হয়েছে, কিন্তু কিছু ফাইল আপলোড হয়নি:": "नोट सहेजा गया, लेकिन कुछ फ़ाइलें अपलोड नहीं हुईं:",
+  "নোট ও ফাইল সফলভাবে সংরক্ষণ হয়েছে। 🎉": "नोट और फ़ाइलें सफलतापूर्वक सहेजी गईं। 🎉",
+  "এডিট বাতিল হয়েছে।": "संपादन रद्द कर दिया गया।",
+  "📎 ফাইল লোড হচ্ছে...": "📎 फ़ाइल लोड हो रही है...",
+  "ফাইল লোড করা যায়নি।": "फ़ाइल लोड नहीं हो सकी।",
+  "ফাইল খোলা যায়নি:": "फ़ाइल नहीं खुल सकी:",
+  "👁️ ফাইল খুলুন": "👁️ फ़ाइल खोलें",
+  "🗑️ মুছুন": "🗑️ हटाएँ",
+  "এই ফাইলটি কি সত্যিই মুছতে চান?": "क्या आप वाकई इस फ़ाइल को हटाना चाहते हैं?",
+  "মুছে ফেলার হচ্ছে...": "हटाया जा रहा है...",
+  "মুছে ফেলা হচ্ছে...": "हटाया जा रहा है...",
+  "Storage থেকে ফাইল মোছা যায়নি।": "Storage से फ़ाइल नहीं हटाई जा सकी।",
+  "ফাইল মুছে গেছে, কিন্তু রেকর্ড মুছতে সমস্যা হয়েছে।": "फ़ाइल हट गई, लेकिन रिकॉर्ड हटाने में समस्या हुई।",
+  "ফাইল সফলভাবে মুছে ফেলা হয়েছে!": "फ़ाइल सफलतापूर्वक हटा दी गई!",
+  "এখনও কোনো ক্যাটাগরির নোট নেই।": "अभी किसी श्रेणी में कोई नोट नहीं है।",
+  "${name} ক্যাটাগরির নোট দেখুন": "${name} श्रेणी के नोट देखें",
+  "এখনও কোনো নোট নেই। প্রথম নোটটি লিখুন।": "अभी कोई नोट नहीं है। अपना पहला नोट लिखें।",
+  "নোট খুলুন": "नोट खोलें",
+  "পিন pinned": "पिन किया गया",
+  "প্রিয় favorite": "पसंदीदा",
+  "তারিখ:": "तारीख:",
+  "নির্দিষ্ট তারিখ নির্বাচন করুন": "विशिष्ट तारीख चुनें",
+  "টি নোট পাওয়া গেছে": "नोट मिले",
+  "একটি তারিখ নির্বাচন করুন।": "एक तारीख चुनें।",
+  "টি নোট এই তারিখের মধ্যে পাওয়া গেছে।": "नोट इस तारीख के भीतर मिले।",
+  "<p>🔍 এই অনুসন্ধানে কোনো নোট পাওয়া যায়নি। তারিখ বা শব্দ পরিবর্তন করে দেখুন।</p>": "<p>🔍 इस खोज में कोई नोट नहीं मिला। तारीख या शब्द बदलकर देखें।</p>",
+  "<p>Trash খালি আছে।</p>": "<p>Trash खाली है।</p>",
+  "<p>এখনও কোনো Favorite নোট নেই। নোটে ⭐ Favorite চাপুন।</p>": "<p>अभी कोई Favorite नोट नहीं है। किसी नोट पर ⭐ Favorite दबाएँ।</p>",
+  "<p>এখনও কোনো নোট নেই।</p>": "<p>अभी कोई नोट नहीं है।</p>",
+  "— নোটের লেখা": "— नोट की सामग्री",
+  "📌 পিন করা •": "📌 पिन किया गया •",
+  "তারিখ ভুল": "तारीख गलत है",
+  "স্থায়ীভাবে মুছুন": "स्थायी रूप से हटाएँ",
+  "⭐ Favorite থেকে সরান": "⭐ Favorite से हटाएँ",
+  "📌 আনপিন": "📌 अनपिन करें",
+  "📌 পিন": "📌 पिन करें",
+  "এডিট": "संपादित करें",
+  "📤 শেয়ার": "📤 साझा करें",
+  "Share করতে সমস্যা হয়েছে।": "Share करने में समस्या हुई।",
+  "নোট কপি হয়েছে। এখন শেয়ার করুন।": "नोट कॉपी हो गया। अब साझा करें।",
+  "নোটটি কপি করুন:": "नोट कॉपी करें:",
+  "Favorite পরিবর্তন Offline-এ সংরক্ষিত হয়েছে; Internet এলে Sync হবে।": "Favorite में बदलाव Offline सहेजा गया; Internet आने पर Sync होगा।",
+  "Favorite পরিবর্তন Cloud-এ Sync হয়নি; এই ডিভাইসে রাখা হয়েছে।": "Favorite बदलाव Cloud पर Sync नहीं हुआ; इस डिवाइस पर रखा गया है।",
+  "Favorite থেকে সরানো হয়েছে।": "Favorite से हटा दिया गया।",
+  "Favorite-এ যোগ করা হয়েছে।": "Favorite में जोड़ दिया गया।",
+  "পিন পরিবর্তন Offline-এ সংরক্ষিত হয়েছে; Internet এলে Sync হবে।": "पिन बदलाव Offline सहेजा गया; Internet आने पर Sync होगा।",
+  "Cloud-এ পিন Sync হয়নি; পরিবর্তনটি এই ডিভাইসে রাখা হয়েছে।": "Cloud पर पिन Sync नहीं हुआ; बदलाव इस डिवाइस पर रखा गया है।",
+  "পিন পরিবর্তন হয়েছে।": "पिन बदल गया है।",
+  "নোটটি কি Trash-এ পাঠাবেন?": "क्या नोट को Trash में भेजें?",
+  "নোট Trash-এ পাঠাবেন?": "नोट को Trash में भेजें?",
+  "নোট Trash-এ পাঠানো হয়েছে; Internet এলে Sync হবে।": "नोट Trash में भेजा गया; Internet आने पर Sync होगा।",
+  "Cloud-এ পরিবর্তন হয়নি; Trash-এর কাজটি এই ডিভাইসে রাখা হয়েছে।": "Cloud में बदलाव नहीं हुआ; Trash कार्रवाई इस डिवाइस पर रखी गई है।",
+  "নোট Trash-এ পাঠানো হয়েছে।": "नोट Trash में भेजा गया।",
+  "নোট Restore হয়েছে; Internet এলে Sync হবে।": "नोट Restore हुआ; Internet आने पर Sync होगा।",
+  "Cloud-এ Restore হয়নি; পরিবর্তনটি এই ডিভাইসে রাখা হয়েছে।": "Cloud पर Restore नहीं हुआ; बदलाव इस डिवाइस पर रखा गया है।",
+  "নোট ফিরিয়ে আনা হয়েছে। ♻️": "नोट वापस लाया गया। ♻️",
+  "এই নোটটি চিরতরে মুছে ফেলবেন? এটি আর ফিরিয়ে আনা যাবে না।": "क्या आप इस नोट को हमेशा के लिए हटाना चाहते हैं? इसे वापस नहीं लाया जा सकेगा।",
+  "নোটটি এই ডিভাইস থেকে মুছে ফেলা হয়েছে; Internet এলে পরিবর্তন Sync হবে।": "नोट इस डिवाइस से हटा दिया गया; Internet आने पर बदलाव Sync होगा।",
+  "Cloud-এ মুছতে পারেনি; মুছে ফেলার অনুরোধটি Sync-এর জন্য রাখা হয়েছে।": "Cloud से नहीं हटाया जा सका; हटाने का अनुरोध Sync के लिए रखा गया है।",
+  "নোট স্থায়ীভাবে মুছে ফেলা হয়েছে।": "नोट हमेशा के लिए हटा दिया गया।",
+  "ফাইলের Backup ডেটা সঠিক নয়।": "फ़ाइल बैकअप डेटा सही नहीं है।",
+  "Backup তৈরি হচ্ছে...": "Backup बनाया जा रहा है...",
+  "নোট ও সংযুক্ত ফাইলসহ Backup ডাউনলোড হয়েছে! 📥": "नोट और संलग्न फ़ाइलों सहित Backup डाउनलोड हो गया! 📥",
+  "Backup তৈরি করা যায়নি:": "Backup नहीं बन सका:",
+  "সঠিক Pocket Notebook Backup ফাইল নয়।": "यह सही Pocket Notebook Backup फ़ाइल नहीं है।",
+  "Backup-এ কোনো নোট নেই।": "Backup में कोई नोट नहीं है।",
+  "টি নোট Import করবেন? আগের নোট মুছবে না, নতুন কপি যুক্ত হবে।": "नोट Import करें? पुराने नोट नहीं हटेंगे; नई कॉपी जुड़ेंगी।",
+  "নোট:": "नोट:",
+  "ফাইল": "फ़ाइल",
+  "টি নোট এবং": "नोट और",
+  "টি ফাইল Restore হয়েছে।": "फ़ाइलें Restore हुईं।",
+  "কিছু অংশ Restore হয়েছে, তবে কিছু সমস্যা হয়েছে:\\n": "कुछ हिस्सा Restore हुआ, लेकिन कुछ समस्याएँ हुईं:\\n",
+  "সফলভাবে": "सफलतापूर्वक",
+  "টি ফাইল Restore হয়েছে! 🎉": "फ़ाइलें Restore हुईं! 🎉",
+  "Backup Import করতে সমস্যা:": "Backup Import करने में समस्या:",
+  "OTP পাঠানো হবে:": "OTP भेजा जाएगा:",
+  "লগইন তথ্য পাওয়া যায়নি।": "लॉगिन जानकारी नहीं मिली।",
+  "OTP পাঠানো যায়নি:": "OTP नहीं भेजा जा सका:",
+  "আপনার ইমেইলে OTP পাঠানো হয়েছে। ইনবক্স দেখুন।": "आपके ईमेल पर OTP भेजा गया है। इनबॉक्स देखें।",
+  "সমস্যা হয়েছে:": "समस्या हुई:",
+  "সঠিক ৮ সংখ্যার OTP লিখুন।": "सही 8 अंकों का OTP दर्ज करें।",
+  "OTP যাচাই হয়নি:": "OTP सत्यापित नहीं हुआ:",
+  "অ্যাকাউন্ট যাচাই করা যায়নি।": "खाते की पुष्टि नहीं हो सकी।",
+  "OTP সফলভাবে যাচাই হয়েছে। এবার নতুন PIN দিন।": "OTP सफलतापूर्वक सत्यापित हुआ। अब नया PIN दर्ज करें।",
+  "যাচাই করতে সমস্যা:": "सत्यापन में समस्या:",
+  "আগে OTP যাচাই করুন।": "पहले OTP सत्यापित करें।",
+  "আপনার নতুন PIN লিখুন": "अपना नया PIN दर्ज करें",
+  "নতুন PIN সফলভাবে সংরক্ষিত হয়েছে। নতুন PIN দিয়ে Unlock করুন।": "नया PIN सफलतापूर्वक सहेजा गया। नए PIN से Unlock करें।",
+  "নতুন PIN সংরক্ষণ করা যায়নি:": "नया PIN सहेजा नहीं जा सका:",
+  "নোটিফিকেশন লোড হচ্ছে...": "सूचनाएँ लोड हो रही हैं...",
+  "Notification History দেখতে ইন্টারনেট সংযোগ প্রয়োজন।": "Notification History देखने के लिए इंटरनेट कनेक्शन ज़रूरी है।",
+  "নোটিফিকেশন লোড করা যায়নি:": "सूचनाएँ लोड नहीं हो सकीं:",
+  "${rows.length.toLocaleString(\"bn-BD\")}টি সাম্প্রতিক নোটিফিকেশন": "${rows.length.toLocaleString(\"en-IN\")} हाल की सूचनाएँ",
+  "এখনও কোনও Notification History নেই।": "अभी कोई Notification History नहीं है।",
+  "আপনার নোটের রিমাইন্ডার এসেছে।": "आपके नोट का रिमाइंडर आ गया है।",
+  "সময় অজানা": "समय अज्ञात",
+  "✓ পঠিত": "✓ पढ़ा गया",
+  "● অপঠিত": "● अपठित",
+  "পঠিত করুন": "पढ़ा हुआ चिह्नित करें",
+  "মুছুন": "हटाएँ",
+  "পঠিত অবস্থা পরিবর্তন করা যায়নি:": "पढ़ने की स्थिति नहीं बदली जा सकी:",
+  "সব নোটিফিকেশন পঠিত করা যায়নি:": "सभी सूचनाओं को पढ़ा हुआ नहीं किया जा सका:",
+  "এই নোটিফিকেশনটি মুছে ফেলবেন?": "क्या इस सूचना को हटाना चाहते हैं?",
+  "নোটিফিকেশন মুছে ফেলা যায়নি:": "सूचना हटाई नहीं जा सकी:",
+  "🟢 Online — Cloud Sync চালু": "🟢 Online — Cloud Sync चालू",
+  "🟠 Offline — লেখা নোট এই ডিভাইসে সংরক্ষিত হবে": "🟠 Offline — टेक्स्ट नोट इस डिवाइस पर सहेजे जाएँगे",
+  "✖ পেমেন্ট অপশন বন্ধ করুন": "✖ भुगतान विकल्प बंद करें",
+  "💙 Support করুন — পেমেন্ট অপশন দেখুন": "💙 सहयोग करें — भुगतान विकल्प देखें",
+  "UPI ID কপি হয়েছে। আপনার UPI অ্যাপে পেস্ট করুন।": "UPI ID कॉपी हो गई। अपने UPI ऐप में Paste करें।",
+  "— উপরের ID-টি চেপে ধরে কপি করুন।": "— ऊपर दी गई ID को दबाकर कॉपी करें।",
+  "মেনু বন্ধ করুন": "मेनू बंद करें",
+  "মেনু খুলুন": "मेनू खोलें"
+ });
+Object.assign(POCKET_I18N.en, {
+  "আগে অ্যাকাউন্টে লগইন করুন।": "Please log in to your account first.",
+  "এই Browser-এ Push Notification সমর্থিত নয়।": "Push Notifications are not supported in this browser.",
+  "Push Subscription-এর তথ্য পাওয়া যায়নি।": "Push Subscription information was not found.",
+  "Reminder-এর নোটটি এই অ্যাকাউন্টে পাওয়া যায়নি।": "The reminder note was not found in this account.",
+  "🔔 Reminder-এর নোটটি দেখানো হচ্ছে।": "🔔 Opening the reminder note.",
+  "Snooze করার নোটটি পাওয়া যায়নি।": "The note to snooze was not found.",
+  "⏰ Snooze হয়েছে। ${minutes} মিনিট পরে আবার মনে করিয়ে দেব।": "⏰ Snoozed. I'll remind you again in ${minutes} minutes.",
+  "Snooze করা যায়নি:": "Could not snooze:",
+  "আবার চেষ্টা করুন।": "Please try again.",
+  "আগে লগইন করুন।": "Please log in first.",
+  "এই Browser-এ Notification সমর্থিত নয়।": "Notifications are not supported in this browser.",
+  "নোটিফিকেশনের অনুমতি দেওয়া হয়নি। Browser Settings থেকে অনুমতি দিন।": "Notification permission was denied. Allow it in your browser settings.",
+  "Push Notification চালু হচ্ছে...": "Enabling Push Notifications...",
+  "সফল! আপনার ডিভাইসে Push Notification চালু হয়েছে। ❤️": "Success! Push Notifications are enabled on your device. ❤️",
+  "Push চালু করা যায়নি:": "Could not enable Push:",
+  "আপনার একটি নোটের সময় হয়েছে।": "One of your notes is due.",
+  "৫ মিনিট পরে": "In 5 minutes",
+  "বন্ধ করুন": "Dismiss",
+  "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়। আবার চেষ্টা করুন।": "Incorrect email or password. Please try again.",
+  "আপনার ইমেইল যাচাই করা হয়নি। ইনবক্সে পাঠানো যাচাইকরণ লিংকে চাপ দিন।": "Your email is not verified. Click the verification link sent to your inbox.",
+  "এই ইমেইল দিয়ে আগে থেকেই অ্যাকাউন্ট রয়েছে। লগইন করুন।": "An account with this email already exists. Please log in.",
+  "পাসওয়ার্ড সংক্রান্ত সমস্যা হয়েছে। অন্তত ৬ অক্ষরের পাসওয়ার্ড দিন।": "There is a password issue. Use at least 6 characters.",
+  "ইমেইল ঠিকানাটি পরীক্ষা করে আবার চেষ্টা করুন।": "Check the email address and try again.",
+  "কাজটি সম্পন্ন হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।": "The action could not be completed. Check your internet connection and try again.",
+  "সঠিক ইমেইল এবং অন্তত ৬ অক্ষরের পাসওয়ার্ড দিন।": "Enter a valid email and a password of at least 6 characters.",
+  "অ্যাকাউন্ট তৈরি হচ্ছে...": "Creating account...",
+  "অ্যাকাউন্ট তৈরি হয়েছে।": "Account created.",
+  "অ্যাকাউন্ট তৈরি হয়েছে। আপনার ইমেইলে পাঠানো যাচাইকরণ লিংকে চাপ দিন।": "Account created. Click the verification link sent to your email.",
+  "আপনার ইমেইল ও পাসওয়ার্ড লিখুন।": "Enter your email and password.",
+  "লগইন হচ্ছে...": "Logging in...",
+  "লগইন সফল!": "Login successful!",
+  "আবার খুলতে আপনার PIN দিন।": "Enter your PIN to unlock.",
+  "৬ সংখ্যার PIN দিন।": "Enter a 6-digit PIN.",
+  "দুটি PIN মিলছে না।": "The PINs do not match.",
+  "PIN সফলভাবে সংরক্ষিত!": "PIN saved successfully!",
+  "PIN সংরক্ষণ করা যায়নি।": "Could not save PIN.",
+  "সঠিক ৬ সংখ্যার PIN দিন।": "Enter a valid 6-digit PIN.",
+  "PIN তথ্য পাওয়া যায়নি।": "PIN information was not found.",
+  "ভুল PIN! আবার চেষ্টা করুন।": "Incorrect PIN! Please try again.",
+  "PIN যাচাই করা যায়নি।": "Could not verify PIN.",
+  "পুরোনো ৬ সংখ্যার PIN দিন।": "Enter your old 6-digit PIN.",
+  "নতুন ৬ সংখ্যার PIN দিন।": "Enter a new 6-digit PIN.",
+  "নতুন PIN দুটি মিলছে না।": "The new PINs do not match.",
+  "নতুন PIN পুরোনো PIN থেকে আলাদা দিন।": "Choose a new PIN different from the old one.",
+  "পুরোনো PIN তথ্য পাওয়া যায়নি।": "Old PIN information was not found.",
+  "পুরোনো PIN ভুল হয়েছে।": "The old PIN is incorrect.",
+  "নতুন PIN সফলভাবে পরিবর্তন হয়েছে!": "New PIN changed successfully!",
+  "PIN পরিবর্তন করা যায়নি। আবার চেষ্টা করুন।": "Could not change PIN. Please try again.",
+  "আপনার PIN লিখুন": "Enter your PIN",
+  "আপনার ৬ সংখ্যার PIN সেট করুন": "Set your 6-digit PIN",
+  "অফলাইন সংরক্ষণের জায়গা পূর্ণ। কিছু নোট Backup করুন।": "Offline storage is full. Back up some notes.",
+  "অফলাইন নোট Sync হয়নি:": "Offline notes were not synced:",
+  "অফলাইন পরিবর্তন Sync হয়নি:": "Offline changes were not synced:",
+  "মুছে ফেলার পরিবর্তন Sync হয়নি:": "Deletion changes were not synced:",
+  "আপনি Offline আছেন। সংরক্ষিত লেখা নোট দেখানো হচ্ছে।": "You are offline. Showing saved text notes.",
+  "ক্লাউডে সংযোগ হয়নি। অফলাইনে থাকা নোট দেখানো হচ্ছে।": "Could not connect to the cloud. Showing offline notes.",
+  "Reminder-এর জন্য ভবিষ্যতের তারিখ ও সময় নির্বাচন করুন।": "Choose a future date and time for the reminder.",
+  "আগে কিছু লিখুন বা ফাইল নির্বাচন করুন।": "Write something or select a file first.",
+  "ফাইলের আকার ১০ MB-এর বেশি হতে পারবে না:": "File size cannot exceed 10 MB:",
+  "শিরোনামহীন নোট": "Untitled note",
+  "এডিট করার নোটটি পাওয়া যায়নি। আবার Sync করুন।": "The note to edit was not found. Sync again.",
+  "লেখাটি এই ডিভাইসে Offline-এ সংরক্ষিত হয়েছে। ছবি/PDF সংযুক্ত করতে Internet চালু হলে নোটটি এডিট করে ফাইল যোগ করুন।": "Text saved offline on this device. To attach photos/PDFs, edit the note when the internet is available.",
+  "লেখাটি এই ডিভাইসে Offline-এ সংরক্ষিত হয়েছে। Internet এলে নিজে থেকেই Sync হবে।": "Text saved offline on this device. It will sync automatically when the internet returns.",
+  "Cloud-এ সংরক্ষণ হয়নি; লেখাটি এই ডিভাইসে রাখা হয়েছে। Internet এলে Sync হবে। ছবি/PDF পরে যোগ করুন।": "Not saved to the cloud; text is stored on this device and will sync when online. Add photos/PDFs later.",
+  "নোট সংরক্ষিত হয়েছে, কিন্তু কিছু ফাইল আপলোড হয়নি:": "Note saved, but some files were not uploaded:",
+  "নোট ও ফাইল সফলভাবে সংরক্ষণ হয়েছে। 🎉": "Note and files saved successfully. 🎉",
+  "এডিট বাতিল হয়েছে।": "Editing cancelled.",
+  "📎 ফাইল লোড হচ্ছে...": "📎 Loading file...",
+  "ফাইল লোড করা যায়নি।": "Could not load file.",
+  "ফাইল খোলা যায়নি:": "Could not open file:",
+  "👁️ ফাইল খুলুন": "👁️ Open file",
+  "🗑️ মুছুন": "🗑️ Delete",
+  "এই ফাইলটি কি সত্যিই মুছতে চান?": "Are you sure you want to delete this file?",
+  "মুছে ফেলার হচ্ছে...": "Deleting...",
+  "মুছে ফেলা হচ্ছে...": "Deleting...",
+  "Storage থেকে ফাইল মোছা যায়নি।": "Could not delete the file from storage.",
+  "ফাইল মুছে গেছে, কিন্তু রেকর্ড মুছতে সমস্যা হয়েছে।": "File deleted, but there was a problem deleting its record.",
+  "ফাইল সফলভাবে মুছে ফেলা হয়েছে!": "File deleted successfully!",
+  "এখনও কোনো ক্যাটাগরির নোট নেই।": "There are no notes in this category yet.",
+  "${name} ক্যাটাগরির নোট দেখুন": "View notes in ${name} category",
+  "এখনও কোনো নোট নেই। প্রথম নোটটি লিখুন।": "No notes yet. Write your first note.",
+  "নোট খুলুন": "Open note",
+  "পিন pinned": "Pinned",
+  "প্রিয় favorite": "Favorite",
+  "তারিখ:": "Date:",
+  "নির্দিষ্ট তারিখ নির্বাচন করুন": "Choose a specific date",
+  "টি নোট পাওয়া গেছে": "notes found",
+  "একটি তারিখ নির্বাচন করুন।": "Select a date.",
+  "টি নোট এই তারিখের মধ্যে পাওয়া গেছে।": "notes found within this date.",
+  "<p>🔍 এই অনুসন্ধানে কোনো নোট পাওয়া যায়নি। তারিখ বা শব্দ পরিবর্তন করে দেখুন।</p>": "<p>🔍 No notes found. Try changing the date or search term.</p>",
+  "<p>Trash খালি আছে।</p>": "<p>Trash is empty.</p>",
+  "<p>এখনও কোনো Favorite নোট নেই। নোটে ⭐ Favorite চাপুন।</p>": "<p>No Favorite notes yet. Tap ⭐ Favorite on a note.</p>",
+  "<p>এখনও কোনো নোট নেই।</p>": "<p>No notes yet.</p>",
+  "— নোটের লেখা": "— Note content",
+  "📌 পিন করা •": "📌 Pinned •",
+  "তারিখ ভুল": "Invalid date",
+  "স্থায়ীভাবে মুছুন": "Delete permanently",
+  "⭐ Favorite থেকে সরান": "⭐ Remove from Favorites",
+  "📌 আনপিন": "📌 Unpin",
+  "📌 পিন": "📌 Pin",
+  "এডিট": "Edit",
+  "📤 শেয়ার": "📤 Share",
+  "Share করতে সমস্যা হয়েছে।": "There was a problem sharing.",
+  "নোট কপি হয়েছে। এখন শেয়ার করুন।": "Note copied. Share it now.",
+  "নোটটি কপি করুন:": "Copy note:",
+  "Favorite পরিবর্তন Offline-এ সংরক্ষিত হয়েছে; Internet এলে Sync হবে।": "Favorite change saved offline; it will sync when online.",
+  "Favorite পরিবর্তন Cloud-এ Sync হয়নি; এই ডিভাইসে রাখা হয়েছে।": "Favorite change was not synced to the cloud; kept on this device.",
+  "Favorite থেকে সরানো হয়েছে।": "Removed from Favorites.",
+  "Favorite-এ যোগ করা হয়েছে।": "Added to Favorites.",
+  "পিন পরিবর্তন Offline-এ সংরক্ষিত হয়েছে; Internet এলে Sync হবে।": "Pin change saved offline; it will sync when online.",
+  "Cloud-এ পিন Sync হয়নি; পরিবর্তনটি এই ডিভাইসে রাখা হয়েছে।": "Pin change was not synced to the cloud; kept on this device.",
+  "পিন পরিবর্তন হয়েছে।": "Pin updated.",
+  "নোটটি কি Trash-এ পাঠাবেন?": "Move this note to Trash?",
+  "নোট Trash-এ পাঠাবেন?": "Move note to Trash?",
+  "নোট Trash-এ পাঠানো হয়েছে; Internet এলে Sync হবে।": "Note moved to Trash; it will sync when online.",
+  "Cloud-এ পরিবর্তন হয়নি; Trash-এর কাজটি এই ডিভাইসে রাখা হয়েছে।": "Cloud change failed; the Trash action is saved on this device.",
+  "নোট Trash-এ পাঠানো হয়েছে।": "Note moved to Trash.",
+  "নোট Restore হয়েছে; Internet এলে Sync হবে।": "Note restored; it will sync when online.",
+  "Cloud-এ Restore হয়নি; পরিবর্তনটি এই ডিভাইসে রাখা হয়েছে।": "Restore failed in the cloud; the change is saved on this device.",
+  "নোট ফিরিয়ে আনা হয়েছে। ♻️": "Note restored. ♻️",
+  "এই নোটটি চিরতরে মুছে ফেলবেন? এটি আর ফিরিয়ে আনা যাবে না।": "Permanently delete this note? It cannot be recovered.",
+  "নোটটি এই ডিভাইস থেকে মুছে ফেলা হয়েছে; Internet এলে পরিবর্তন Sync হবে।": "Note deleted from this device; the change will sync when online.",
+  "Cloud-এ মুছতে পারেনি; মুছে ফেলার অনুরোধটি Sync-এর জন্য রাখা হয়েছে।": "Could not delete from cloud; deletion request is queued for sync.",
+  "নোট স্থায়ীভাবে মুছে ফেলা হয়েছে।": "Note permanently deleted.",
+  "ফাইলের Backup ডেটা সঠিক নয়।": "File backup data is invalid.",
+  "Backup তৈরি হচ্ছে...": "Creating backup...",
+  "নোট ও সংযুক্ত ফাইলসহ Backup ডাউনলোড হয়েছে! 📥": "Backup downloaded with notes and attachments! 📥",
+  "Backup তৈরি করা যায়নি:": "Could not create backup:",
+  "সঠিক Pocket Notebook Backup ফাইল নয়।": "This is not a valid Pocket Notebook backup file.",
+  "Backup-এ কোনো নোট নেই।": "No notes found in the backup.",
+  "টি নোট Import করবেন? আগের নোট মুছবে না, নতুন কপি যুক্ত হবে।": "Import notes? Existing notes will remain; new copies will be added.",
+  "নোট:": "Notes:",
+  "ফাইল": "File",
+  "টি নোট এবং": "notes and",
+  "টি ফাইল Restore হয়েছে।": "files restored.",
+  "কিছু অংশ Restore হয়েছে, তবে কিছু সমস্যা হয়েছে:\\n": "Some items were restored, but there were problems:\\n",
+  "সফলভাবে": "Successfully",
+  "টি ফাইল Restore হয়েছে! 🎉": "files restored! 🎉",
+  "Backup Import করতে সমস্যা:": "Error importing backup:",
+  "OTP পাঠানো হবে:": "OTP will be sent to:",
+  "লগইন তথ্য পাওয়া যায়নি।": "Login information was not found.",
+  "OTP পাঠানো যায়নি:": "Could not send OTP:",
+  "আপনার ইমেইলে OTP পাঠানো হয়েছে। ইনবক্স দেখুন।": "An OTP was sent to your email. Check your inbox.",
+  "সমস্যা হয়েছে:": "An error occurred:",
+  "সঠিক ৮ সংখ্যার OTP লিখুন।": "Enter a valid 8-digit OTP.",
+  "OTP যাচাই হয়নি:": "OTP verification failed:",
+  "অ্যাকাউন্ট যাচাই করা যায়নি।": "Could not verify the account.",
+  "OTP সফলভাবে যাচাই হয়েছে। এবার নতুন PIN দিন।": "OTP verified. Now enter a new PIN.",
+  "যাচাই করতে সমস্যা:": "Verification error:",
+  "আগে OTP যাচাই করুন।": "Verify the OTP first.",
+  "আপনার নতুন PIN লিখুন": "Enter your new PIN",
+  "নতুন PIN সফলভাবে সংরক্ষিত হয়েছে। নতুন PIN দিয়ে Unlock করুন।": "New PIN saved. Unlock with your new PIN.",
+  "নতুন PIN সংরক্ষণ করা যায়নি:": "Could not save the new PIN:",
+  "নোটিফিকেশন লোড হচ্ছে...": "Loading notifications...",
+  "Notification History দেখতে ইন্টারনেট সংযোগ প্রয়োজন।": "An internet connection is required to view Notification History.",
+  "নোটিফিকেশন লোড করা যায়নি:": "Could not load notifications:",
+  "${rows.length.toLocaleString(\"bn-BD\")}টি সাম্প্রতিক নোটিফিকেশন": "${rows.length.toLocaleString(\"en-US\")} recent notifications",
+  "এখনও কোনও Notification History নেই।": "There is no Notification History yet.",
+  "আপনার নোটের রিমাইন্ডার এসেছে।": "Your note reminder has arrived.",
+  "সময় অজানা": "Time unknown",
+  "✓ পঠিত": "✓ Read",
+  "● অপঠিত": "● Unread",
+  "পঠিত করুন": "Mark as read",
+  "মুছুন": "Delete",
+  "পঠিত অবস্থা পরিবর্তন করা যায়নি:": "Could not update read status:",
+  "সব নোটিফিকেশন পঠিত করা যায়নি:": "Could not mark all notifications as read:",
+  "এই নোটিফিকেশনটি মুছে ফেলবেন?": "Delete this notification?",
+  "নোটিফিকেশন মুছে ফেলা যায়নি:": "Could not delete notification:",
+  "🟢 Online — Cloud Sync চালু": "🟢 Online — Cloud Sync enabled",
+  "🟠 Offline — লেখা নোট এই ডিভাইসে সংরক্ষিত হবে": "🟠 Offline — text notes will be saved on this device",
+  "✖ পেমেন্ট অপশন বন্ধ করুন": "✖ Close payment options",
+  "💙 Support করুন — পেমেন্ট অপশন দেখুন": "💙 Support — View payment options",
+  "UPI ID কপি হয়েছে। আপনার UPI অ্যাপে পেস্ট করুন।": "UPI ID copied. Paste it into your UPI app.",
+  "— উপরের ID-টি চেপে ধরে কপি করুন।": "— Press and hold the ID above to copy it.",
+  "মেনু বন্ধ করুন": "Close menu",
+  "মেনু খুলুন": "Open menu"
+ });
+
+Object.assign(POCKET_I18N.hi, {
+  "নোট খুলুন": "नोट खोलें",
+  "নোট": "नोट",
+  "— নোটের লেখা": "— नोट की सामग्री",
+  "📌 পিন করা •": "📌 पिन किया गया •",
+  "তারিখ:": "तारीख:",
+  "নোট:": "नोट:",
+  "ফাইল": "फ़ाइल",
+  "টি নোট এবং": "नोट और",
+  "সফলভাবে": "सफलतापूर्वक",
+  "— উপরের ID-টি চেপে ধরে কপি করুন।": "— ऊपर दी गई ID को दबाकर कॉपी करें।"
+ });
+Object.assign(POCKET_I18N.en, {
+  "নোট খুলুন": "Open note",
+  "নোট": "Note",
+  "— নোটের লেখা": "— Note content",
+  "📌 পিন করা •": "📌 Pinned •",
+  "তারিখ:": "Date:",
+  "নোট:": "Note:",
+  "ফাইল": "File",
+  "টি নোট এবং": "notes and",
+  "সফলভাবে": "Successfully",
+  "— উপরের ID-টি চেপে ধরে কপি করুন।": "— Press and hold the ID above to copy it."
+ });
+function pocketLanguageKey(userId){
+ return "pocket_language_"+(userId || "guest");
+}
+function getPocketLanguage(){
+ try{
+  const key=pocketLanguageKey(currentUser && currentUser.id);
+  const value=localStorage.getItem(key);
+  return ["bn","hi","en"].includes(value)?value:"bn";
+ }catch(e){return "bn";}
+}
+function pocketTranslateValue(value,lang){
+ const original=String(value ?? "");
+ const match=original.match(/^(\\s*)([\\s\\S]*?)(\\s*)$/);
+ const prefix=match?match[1]:"", source=match?match[2]:original, suffix=match?match[3]:"";
+ if(!source) return original;
+ let result=source;
+ if(!lang || lang==="bn") {
+  for(const code of ["hi","en"]){
+   const found=Object.entries(POCKET_I18N[code]).find(([,translated])=>translated===source);
+   if(found){result=found[0];break;}
+  }
+ } else {
+  const dictionary=POCKET_I18N[lang] || {};
+  if(Object.prototype.hasOwnProperty.call(dictionary,source)) result=dictionary[source];
+  else {
+   for(const code of ["hi","en"]){
+    const found=Object.entries(POCKET_I18N[code]).find(([,translated])=>translated===source);
+    if(found && dictionary[found[0]]){result=dictionary[found[0]];break;}
+   }
+  }
+ }
+ return prefix+result+suffix;
+}
+function applyPocketLanguage(lang=getPocketLanguage()){
+ lang=["bn","hi","en"].includes(lang)?lang:"bn";
+ document.documentElement.lang=lang;
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let node;
+ while((node=walker.nextNode())){
+  const translated=pocketTranslateValue(node.nodeValue,lang);
+  if(translated!==node.nodeValue) node.nodeValue=translated;
+ }
+ const attrs=["placeholder","aria-label","title"];
+ document.querySelectorAll("input,textarea,button,select,[aria-label],[title]").forEach(el=>{
+  attrs.forEach(attr=>{
+   if(el.hasAttribute(attr)){
+    const value=el.getAttribute(attr),translated=pocketTranslateValue(value,lang);
+    if(translated!==value) el.setAttribute(attr,translated);
+   }
+  });
+ });
+ const select=document.getElementById("pocketLanguageSelect");
+ if(select && select.value!==lang) select.value=lang;
+}
+function setPocketLanguage(lang){
+ if(!["bn","hi","en"].includes(lang)) lang="bn";
+ try{localStorage.setItem(pocketLanguageKey(currentUser && currentUser.id),lang);}catch(e){}
+ applyPocketLanguage(lang);
+}
+(function initPocketLanguage(){
+ const lang=getPocketLanguage();
+ applyPocketLanguage(lang);
+ const selector=document.getElementById("pocketLanguageSelect");
+ if(selector) selector.addEventListener("change",()=>setPocketLanguage(selector.value));
+ function translateAdded(root,active){
+  if(active==="bn") return;
+  if(root.nodeType===Node.TEXT_NODE){
+   const value=root.nodeValue,translated=pocketTranslateValue(value,active);
+   if(value!==translated) root.nodeValue=translated;
+   return;
+  }
+  if(root.nodeType!==Node.ELEMENT_NODE) return;
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  let child;
+  while((child=walker.nextNode())){
+   const value=child.nodeValue,translated=pocketTranslateValue(value,active);
+   if(value!==translated) child.nodeValue=translated;
+  }
+  const attrs=["placeholder","aria-label","title"];
+  const elements=[root,...root.querySelectorAll("input,textarea,button,select,[aria-label],[title]")];
+  elements.forEach(el=>attrs.forEach(attr=>{
+   if(el.hasAttribute && el.hasAttribute(attr)){
+    const value=el.getAttribute(attr),translated=pocketTranslateValue(value,active);
+    if(value!==translated) el.setAttribute(attr,translated);
+   }
+  }));
+ }
+ const observer=new MutationObserver(records=>{
+  const active=getPocketLanguage();
+  records.forEach(record=>record.addedNodes && record.addedNodes.forEach(node=>translateAdded(node,active)));
+ });
+ observer.observe(document.body,{childList:true,subtree:true});
+})();;
 </script>
 
 </body>
