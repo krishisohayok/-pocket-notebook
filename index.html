@@ -83,6 +83,9 @@ button{background:#2457c5;color:white;border:0;font-weight:bold;cursor:pointer}
 .password-wrap{position:relative;display:flex;align-items:center}
 .password-wrap input{padding-right:76px}
 .password-toggle{position:absolute;right:5px;width:auto;margin:0;padding:8px 10px;background:#e9eef8;color:#2457c5;font-size:13px}
+.pin-wrap{position:relative;display:flex;align-items:center;width:100%}
+.pin-wrap input{padding-right:76px}
+.pin-toggle{z-index:1}
 .auth-hint{margin:0 2px}
 .auth-message{min-height:18px;line-height:1.5}
 .auth-footnote{text-align:center;border-top:1px solid #edf0f5;padding-top:12px;margin-top:16px}
@@ -181,9 +184,10 @@ button{background:#2457c5;color:white;border:0;font-weight:bold;cursor:pointer}
   <p id="lockMessage">আপনার PIN সেট করুন</p>
 
   <div id="pinSetup">
+    <div class="pin-wrap">
     <input
       id="newPin"
-      type="text"
+      type="password"
       inputmode="numeric"
       autocomplete="off"
       autocapitalize="off"
@@ -191,9 +195,12 @@ button{background:#2457c5;color:white;border:0;font-weight:bold;cursor:pointer}
       maxlength="6"
       placeholder="৬ সংখ্যার PIN"
     >
+    <button type="button" class="password-toggle pin-toggle" id="newPinToggle" onclick="togglePinVisibility('newPin')">দেখুন</button>
+  </div>
+    <div class="pin-wrap">
     <input
       id="confirmPin"
-      type="text"
+      type="password"
       inputmode="numeric"
       autocomplete="off"
       autocapitalize="off"
@@ -201,13 +208,16 @@ button{background:#2457c5;color:white;border:0;font-weight:bold;cursor:pointer}
       maxlength="6"
       placeholder="আবার PIN লিখুন"
     >
+    <button type="button" class="password-toggle pin-toggle" id="confirmPinToggle" onclick="togglePinVisibility('confirmPin')">দেখুন</button>
+  </div>
     <button onclick="setAppPin()">PIN সংরক্ষণ করুন</button>
   </div>
 
   <div id="pinUnlock" class="hidden">
+    <div class="pin-wrap">
     <input
       id="unlockPin"
-      type="text"
+      type="password"
       inputmode="numeric"
       autocomplete="off"
       autocapitalize="off"
@@ -215,6 +225,8 @@ button{background:#2457c5;color:white;border:0;font-weight:bold;cursor:pointer}
       maxlength="6"
       placeholder="আপনার PIN লিখুন"
     >
+    <button type="button" class="password-toggle pin-toggle" id="unlockPinToggle" onclick="togglePinVisibility('unlockPin')">দেখুন</button>
+  </div>
 <button onclick="unlockApp()">Unlock করুন</button>
 
 <button class="secondary" onclick="showPinRecovery()">
@@ -244,9 +256,10 @@ button{background:#2457c5;color:white;border:0;font-weight:bold;cursor:pointer}
   </button>
 
   <div id="recoveryNewPinBox" class="hidden">
+    <div class="pin-wrap">
     <input
       id="recoveryNewPin"
-      type="text"
+      type="password"
       inputmode="numeric"
       autocomplete="off"
       autocapitalize="off"
@@ -254,10 +267,13 @@ button{background:#2457c5;color:white;border:0;font-weight:bold;cursor:pointer}
       maxlength="6"
       placeholder="নতুন ৬ সংখ্যার PIN"
     >
+    <button type="button" class="password-toggle pin-toggle" id="recoveryNewPinToggle" onclick="togglePinVisibility('recoveryNewPin')">দেখুন</button>
+  </div>
 
+    <div class="pin-wrap">
     <input
       id="recoveryConfirmPin"
-      type="text"
+      type="password"
       inputmode="numeric"
       autocomplete="off"
       autocapitalize="off"
@@ -265,6 +281,8 @@ button{background:#2457c5;color:white;border:0;font-weight:bold;cursor:pointer}
       maxlength="6"
       placeholder="আবার নতুন PIN লিখুন"
     >
+    <button type="button" class="password-toggle pin-toggle" id="recoveryConfirmPinToggle" onclick="togglePinVisibility('recoveryConfirmPin')">দেখুন</button>
+  </div>
 
     <button onclick="resetPinAfterRecovery()">
       নতুন PIN সংরক্ষণ করুন
@@ -282,9 +300,10 @@ button{background:#2457c5;color:white;border:0;font-weight:bold;cursor:pointer}
 <div id="pinChangeBox" class="hidden">
   <h4>🔐 নতুন PIN সেট করুন</h4>
 
-  <input
+  <div class="pin-wrap">
+    <input
     id="oldPin"
-    type="text"
+    type="password"
     inputmode="numeric"
       autocomplete="off"
       autocapitalize="off"
@@ -292,10 +311,13 @@ button{background:#2457c5;color:white;border:0;font-weight:bold;cursor:pointer}
     maxlength="6"
     placeholder="পুরোনো PIN লিখুন"
   >
+    <button type="button" class="password-toggle pin-toggle" id="oldPinToggle" onclick="togglePinVisibility('oldPin')">দেখুন</button>
+  </div>
 
-  <input
+  <div class="pin-wrap">
+    <input
     id="changeNewPin"
-    type="text"
+    type="password"
     inputmode="numeric"
       autocomplete="off"
       autocapitalize="off"
@@ -303,10 +325,13 @@ button{background:#2457c5;color:white;border:0;font-weight:bold;cursor:pointer}
     maxlength="6"
     placeholder="নতুন ৬ সংখ্যার PIN"
   >
+    <button type="button" class="password-toggle pin-toggle" id="changeNewPinToggle" onclick="togglePinVisibility('changeNewPin')">দেখুন</button>
+  </div>
 
-  <input
+  <div class="pin-wrap">
+    <input
     id="changeConfirmPin"
-    type="text"
+    type="password"
     inputmode="numeric"
       autocomplete="off"
       autocapitalize="off"
@@ -314,6 +339,8 @@ button{background:#2457c5;color:white;border:0;font-weight:bold;cursor:pointer}
     maxlength="6"
     placeholder="নতুন PIN আবার লিখুন"
   >
+    <button type="button" class="password-toggle pin-toggle" id="changeConfirmPinToggle" onclick="togglePinVisibility('changeConfirmPin')">দেখুন</button>
+  </div>
 
   <button onclick="changeAppPin()">
     নতুন PIN সংরক্ষণ করুন
@@ -855,6 +882,30 @@ function toggleAuthPassword(){
  $("passwordToggle").textContent=reveal ? "লুকান" : "দেখুন";
 }
 
+function togglePinVisibility(fieldId){
+ const field=$(fieldId);
+ const button=$(fieldId+"Toggle");
+ if(!field || !button) return;
+ const reveal=field.type === "password";
+ field.type=reveal ? "text" : "password";
+ const label=reveal ? "লুকান" : "দেখুন";
+ button.textContent=pocketTranslateValue(label,getPocketLanguage());
+ button.setAttribute("aria-label",button.textContent);
+ button.setAttribute("aria-pressed",reveal ? "true" : "false");
+}
+
+function hideAllPinFields(){
+ ["newPin","confirmPin","unlockPin","recoveryNewPin","recoveryConfirmPin","oldPin","changeNewPin","changeConfirmPin"].forEach(id=>{
+  const field=$(id),button=$(id+"Toggle");
+  if(field) field.type="password";
+  if(button){
+   button.textContent=pocketTranslateValue("দেখুন",getPocketLanguage());
+   button.setAttribute("aria-label",button.textContent);
+   button.setAttribute("aria-pressed","false");
+  }
+ });
+}
+
 function authErrorMessage(message){
  const m=(message || "").toLowerCase();
  if(m.includes("invalid login credentials")) return "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়। আবার চেষ্টা করুন।";
@@ -972,6 +1023,7 @@ function resetPocketAutoLockTimer(recordActivity=true){
 
 function lockPocketNotebook(){
 
+ hideAllPinFields();
  closePocketMenu();
  const menuToggle=document.getElementById("pocketMenuToggle");
  if(menuToggle) menuToggle.style.display="none";
@@ -1216,6 +1268,7 @@ async function changeAppPin(){
 }
   
 async function signOut(){
+hideAllPinFields();
 if(currentUser){
  try{ sessionStorage.removeItem(pocketUnlockActivityKey(currentUser.id)); }catch(e){}
 }
@@ -1244,6 +1297,7 @@ if(pocketAutoLockTimer){
 }
 
 async function startApp(user){
+ hideAllPinFields();
  closePocketMenu();
  const menuToggle=document.getElementById("pocketMenuToggle");
  if(menuToggle) menuToggle.style.display="none";
@@ -3664,14 +3718,9 @@ Object.assign(POCKET_I18N.en, {
 function pocketLanguageKey(userId){
  return "pocket_language_"+(userId || "guest");
 }
-// Keep the last selected language available on the logged-out screen too.
-// Signed-in users still read their own separate language preference.
-const POCKET_LAST_LANGUAGE_KEY="pocket_language_last_selected";
 function getPocketLanguage(){
  try{
-  const key=currentUser
-   ? pocketLanguageKey(currentUser.id)
-   : POCKET_LAST_LANGUAGE_KEY;
+  const key=pocketLanguageKey(currentUser && currentUser.id);
   const value=localStorage.getItem(key);
   return ["bn","hi","en"].includes(value)?value:"bn";
  }catch(e){return "bn";}
@@ -3738,14 +3787,7 @@ function applyPocketLanguage(lang=getPocketLanguage()){
 }
 function setPocketLanguage(lang){
  if(!["bn","hi","en"].includes(lang)) lang="bn";
- try{
-  // Preserve the current choice for the login/signup screen after logout.
-  localStorage.setItem(POCKET_LAST_LANGUAGE_KEY,lang);
-  // Store the preference independently for each signed-in account.
-  if(currentUser && currentUser.id){
-   localStorage.setItem(pocketLanguageKey(currentUser.id),lang);
-  }
- }catch(e){}
+ try{localStorage.setItem(pocketLanguageKey(currentUser && currentUser.id),lang);}catch(e){}
  applyPocketLanguage(lang);
 }
 (function initPocketLanguage(){
