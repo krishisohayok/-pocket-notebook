@@ -3249,6 +3249,10 @@ const POCKET_I18N = {
  }
 };
 
+// Additional exact labels and messages missed by the first language pass.
+Object.assign(POCKET_I18N.hi, {"Pocket Notebook लॉक":"Pocket Notebook लॉक","PIN (भूल गए?)":"PIN (भूल गए?)","PIN (परिवर्तन करें)":"PIN (बदलें)","PIN (ভুলে গেছেন?)":"PIN (भूल गए?)","PIN (পরিবর্তন করুন)":"PIN (बदलें)","PIN ভুলে গেছেন?":"PIN भूल गए?","PIN পরিবর্তন করুন":"PIN बदलें","লগ আউট":"लॉग आउट","📎 ছবি বা PDF ফাইল সংযুক্ত করুন":"📎 फ़ोटो या PDF फ़ाइल जोड़ें","পুরোনো Backup ফিরিয়ে আনুন":"पुराना बैकअप पुनर्स्थापित करें","আপনার Backup ফাইল নির্বাচন করুন।":"अपनी बैकअप फ़ाइल चुनें।","আপনার PIN লিখুন":"अपना PIN दर्ज करें","Unlock করুন":"अनलॉक करें","অনলক করুন":"अनलॉक करें","Trash খালি আছে।":"ट्रैश खाली है।","<p>Trash খালি আছে।</p>":"<p>ट्रैश खाली है।</p>","গোপনীয়তা নীতি পড়ুন":"गोपनीयता नीति पढ़ें","ব্যবহারের শর্তাবলী":"उपयोग की शर्तें"});
+Object.assign(POCKET_I18N.en, {"Pocket Notebook लॉक":"Pocket Notebook Lock","PIN (ভুলে গেছেন?)":"PIN (Forgot?)","PIN (পরিবর্তন করুন)":"PIN (Change)","PIN ভুলে গেছেন?":"Forgot PIN?","PIN পরিবর্তন করুন":"Change PIN","লগ আউট":"Log out","📎 ছবি বা PDF ফাইল সংযুক্ত করুন":"📎 Attach photos or PDF files","পুরোনো Backup ফিরিয়ে আনুন":"Restore an old backup","আপনার Backup ফাইল নির্বাচন করুন।":"Choose your backup file.","আপনার PIN লিখুন":"Enter your PIN","Unlock করুন":"Unlock","Trash খালি আছে।":"Trash is empty.","<p>Trash খালি আছে।</p>":"<p>Trash is empty.</p>","গোপনীয়তা নীতি পড়ুন":"Read the privacy policy","ব্যবহারের শর্তাবলী":"Terms of use"});
+
 // Extended translations for dynamic messages, note actions, reminders and sync status.
 Object.assign(POCKET_I18N.hi, {
   "আগে অ্যাকাউন্টে লগইন করুন।": "पहले अपने खाते में लॉग इन करें।",
@@ -3723,6 +3727,9 @@ function applyPocketLanguage(lang=getPocketLanguage()){
  });
  const select=document.getElementById("pocketLanguageSelect");
  if(select && select.value!==lang) select.value=lang;
+ document.querySelectorAll('a[href*="privacy-policy.html"],a[href*="terms-and-conditions.html"]').forEach(a=>{
+  try{const u=new URL(a.href,location.href);u.searchParams.set("lang",lang);a.href=u.toString();}catch(e){}
+ });
 }
 function setPocketLanguage(lang){
  if(!["bn","hi","en"].includes(lang)) lang="bn";
