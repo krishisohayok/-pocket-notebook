@@ -331,7 +331,7 @@ button{background:#2457c5;color:white;border:0;font-weight:bold;cursor:pointer}
 <section id="app" class="hidden">
 <div id="pocketDashboardPage" class="pocket-view hidden">
 <div class="card" id="dashboard" style="margin:16px 0">
- <h3>📊 Dashboard</h3>
+ <h3>📊 ড্যাশবোর্ড</h3>
  <p class="small">আপনার নোটবুকের সংক্ষিপ্ত হিসাব</p>
  <div class="dashboard-grid">
   <button type="button" class="dashboard-stat dashboard-stat-button" onclick="dashboardOpenItems('all')" aria-label="সব নোট দেখুন"><span>মোট নোট</span><strong id="dashTotal">০</strong></button>
@@ -364,12 +364,12 @@ button{background:#2457c5;color:white;border:0;font-weight:bold;cursor:pointer}
  </div>
  <a class="pocket-settings-link" href="https://krishisohayok.github.io/-pocket-notebook/privacy-policy.html">
   <span class="pocket-settings-icon" aria-hidden="true">🛡️</span>
-  <span class="pocket-settings-copy"><strong>Privacy Policy</strong><small>গোপনীয়তা নীতি পড়ুন</small></span>
+  <span class="pocket-settings-copy"><strong>গোপনীয়তা নীতি</strong><small>গোপনীয়তা নীতি পড়ুন</small></span>
   <span class="pocket-settings-arrow" aria-hidden="true">›</span>
  </a>
  <a class="pocket-settings-link" href="https://krishisohayok.github.io/-pocket-notebook/terms-and-conditions.html">
   <span class="pocket-settings-icon" aria-hidden="true">📄</span>
-  <span class="pocket-settings-copy"><strong>Terms &amp; Conditions</strong><small>ব্যবহারের শর্তাবলী</small></span>
+  <span class="pocket-settings-copy"><strong>শর্তাবলী</strong><small>ব্যবহারের শর্তাবলী</small></span>
   <span class="pocket-settings-arrow" aria-hidden="true">›</span>
  </a>
 </section>
@@ -1771,7 +1771,7 @@ async function refreshDashboardUnreadNotifications(){
   return;
  }
  const el=$("dashUnreadNotifications");
- if(el) el.textContent=Number(count || 0).toLocaleString("bn-BD");
+ if(el) el.textContent=Number(count || 0).toLocaleString(pocketNumberLocale());
  updateNotificationUnreadBadge(Number(count || 0));
 }
 
@@ -1838,7 +1838,7 @@ function renderDashboard(){
   if(Number.isNaN(d.getTime())) return "";
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
  };
- const setCount=(id,value)=>{ const el=$(id); if(el) el.textContent=Number(value).toLocaleString("bn-BD"); };
+ const setCount=(id,value)=>{ const el=$(id); if(el) el.textContent=Number(value).toLocaleString(pocketNumberLocale()); };
  setCount("dashTotal",active.length);
  setCount("dashPinned",active.filter(n=>!!n.is_pinned).length);
  setCount("dashFavorites",active.filter(n=>!!n.is_favorite).length);
@@ -1864,7 +1864,7 @@ function renderDashboard(){
     const chip=document.createElement("button");
     chip.type="button";
     chip.className="dashboard-category dashboard-category-button";
-    chip.textContent=`${name}: ${count.toLocaleString("bn-BD")}`;
+    chip.textContent=`${name}: ${count.toLocaleString(pocketNumberLocale())}`;
     chip.style.borderLeft=`4px solid ${getCategoryColor(name)}`;
     chip.setAttribute("aria-label",`${name} ক্যাটাগরির নোট দেখুন`);
     chip.addEventListener("click",()=>dashboardOpenCategory(name));
@@ -3135,13 +3135,14 @@ const POCKET_I18N = {
   "ফিরে যান":"वापस जाएँ","PIN পরিবর্তন করুন":"PIN बदलें",
   "পুরোনো PIN লিখুন":"पुराना PIN दर्ज करें","নতুন PIN আবার লিখুন":"नया PIN फिर से दर्ज करें",
   "বাতিল":"रद्द करें","লগআউট":"लॉग आउट","স্বাগতম, ব্যবহারকারী":"स्वागत है, उपयोगकर्ता",
-  "📊 Dashboard":"📊 डैशबोर्ड","আপনার নোটবুকের সংক্ষিপ্ত হিসাব":"आपकी नोटबुक का संक्षिप्त विवरण",
+  "📊 ড্যাশবোর্ড":"📊 डैशबोर्ड","আপনার নোটবুকের সংক্ষিপ্ত হিসাব":"आपकी नोटबुक का संक्षिप्त विवरण",
   "মোট নোট":"कुल नोट","📌 পিন করা":"📌 पिन किए गए","⭐ Favorite":"⭐ पसंदीदा",
   "🗑️ Trash":"🗑️ ट्रैश","📅 আজকের নোট":"📅 आज के नोट",
   "🔔 অপঠিত নোটিফিকেশন":"🔔 अपठित सूचनाएँ","ক্যাটাগরি অনুযায়ী":"श्रेणी के अनुसार",
   "🕒 সাম্প্রতিক নোট":"🕒 हाल के नोट","এখনও কোনো নোট নেই।":"अभी कोई नोट नहीं है।",
   "⚙️ Settings / সেটিংস":"⚙️ सेटिंग्स","অ্যাপের তথ্য ও ব্যবহারের নীতিমালা":"ऐप की जानकारी और उपयोग नीतियाँ",
   "🌐 Language / ভাষা":"🌐 भाषा","অ্যাপের ভাষা নির্বাচন করুন":"ऐप की भाषा चुनें",
+  "গোপনীয়তা নীতি":"गोपनीयता नीति","শর্তাবলী":"नियम और शर्तें",
   "গোপনীয়তা নীতি পড়ুন":"गोपनीयता नीति पढ़ें","ব্যবহারের শর্তাবলী":"उपयोग की शर्तें",
   "💙 Support Pocket Notebook":"💙 Pocket Notebook का समर्थन करें",
   "এই অ্যাপটি আপনার কাজে লাগলে, ইচ্ছা হলে স্বেচ্ছায় সামান্য সহায়তা করতে পারেন। আপনার সহায়তা অ্যাপটি উন্নত করতে উৎসাহ দেবে।":"यदि यह ऐप आपके काम आता है, तो आप स्वेच्छा से सहयोग कर सकते हैं। आपका सहयोग ऐप को बेहतर बनाने में मदद करेगा।",
@@ -3168,7 +3169,8 @@ const POCKET_I18N = {
   "আপনার অ্যাকাউন্টে আসা রিমাইন্ডার নোটিফিকেশনগুলো এখানে থাকবে।":"आपके खाते में आए रिमाइंडर यहाँ दिखाई देंगे।",
   "↻ Refresh":"↻ रीफ़्रेश","সব পঠিত করুন":"सभी को पढ़ा हुआ चिह्नित करें",
   "ব্যক্তিগত":"व्यक्तिगत","কাজ":"काम","পড়াশোনা":"पढ़ाई","কৃষি":"कृषि","অন্যান্য":"अन्य",
-  "সাদা":"सफ़ेद","হলুদ":"पीला","সবুজ":"हरा","নীল":"नीला","গোলাপি":"गुलाबी","বেগুনি":"बैंगनी",
+  "সাদা":"सफ़ेद","⚪ সাদা":"⚪ सफ़ेद","🟡 হলুদ":"🟡 पीला","🟢 সবুজ":"🟢 हरा","🔵 নীল":"🔵 नीला","🌸 গোলাপি":"🌸 गुलाबी","🟣 বেগুনি":"🟣 बैंगनी",
+  "হলুদ":"पीला","সবুজ":"हरा","নীল":"नीला","গোলাপি":"गुलाबी","বেগুনি":"बैंगनी",
   "📎 ছবি বা PDF ফাইল সংযুক্ত করুন":"📎 फ़ोटो या PDF फ़ाइल जोड़ें",
   "একাধিক ছবি বা ফাইল নির্বাচন করতে পারবেন।":"आप कई फ़ोटो या फ़ाइलें चुन सकते हैं।",
   "⏰ Reminder তারিখ ও সময়":"⏰ रिमाइंडर की तारीख और समय",
@@ -3203,13 +3205,14 @@ const POCKET_I18N = {
   "ফিরে যান":"Go back","PIN পরিবর্তন করুন":"Change PIN",
   "পুরোনো PIN লিখুন":"Enter old PIN","নতুন PIN আবার লিখুন":"Enter new PIN again",
   "বাতিল":"Cancel","লগআউট":"Log out","স্বাগতম, ব্যবহারকারী":"Welcome, User",
-  "📊 Dashboard":"📊 Dashboard","আপনার নোটবুকের সংক্ষিপ্ত হিসাব":"Your notebook at a glance",
+  "📊 ড্যাশবোর্ড":"📊 Dashboard","আপনার নোটবুকের সংক্ষিপ্ত হিসাব":"Your notebook at a glance",
   "মোট নোট":"Total notes","📌 পিন করা":"📌 Pinned","⭐ Favorite":"⭐ Favorites",
   "🗑️ Trash":"🗑️ Trash","📅 আজকের নোট":"📅 Today's notes",
   "🔔 অপঠিত নোটিফিকেশন":"🔔 Unread notifications","ক্যাটাগরি অনুযায়ী":"By category",
   "🕒 সাম্প্রতিক নোট":"🕒 Recent notes","এখনও কোনো নোট নেই।":"No notes yet.",
   "⚙️ Settings / সেটিংস":"⚙️ Settings","অ্যাপের তথ্য ও ব্যবহারের নীতিমালা":"App information and policies",
   "🌐 Language / ভাষা":"🌐 Language","অ্যাপের ভাষা নির্বাচন করুন":"Choose the app language",
+  "গোপনীয়তা নীতি":"Privacy Policy","শর্তাবলী":"Terms & Conditions",
   "গোপনীয়তা নীতি পড়ুন":"Read the privacy policy","ব্যবহারের শর্তাবলী":"Terms of use",
   "💙 Support Pocket Notebook":"💙 Support Pocket Notebook",
   "এই অ্যাপটি আপনার কাজে লাগলে, ইচ্ছা হলে স্বেচ্ছায় সামান্য সহায়তা করতে পারেন। আপনার সহায়তা অ্যাপটি উন্নত করতে উৎসাহ দেবে।":"If you find this app useful, you may optionally support its improvement.",
@@ -3235,7 +3238,8 @@ const POCKET_I18N = {
   "আপনার অ্যাকাউন্টে আসা রিমাইন্ডার নোটিফিকেশনগুলো এখানে থাকবে।":"Reminders received by your account will appear here.",
   "↻ Refresh":"↻ Refresh","সব পঠিত করুন":"Mark all as read",
   "ব্যক্তিগত":"Personal","কাজ":"Work","পড়াশোনা":"Study","কৃষি":"Farming","অন্যান্য":"Other",
-  "সাদা":"White","হলুদ":"Yellow","সবুজ":"Green","নীল":"Blue","গোলাপি":"Pink","বেগুনি":"Purple",
+  "সাদা":"White","⚪ সাদা":"⚪ White","🟡 হলুদ":"🟡 Yellow","🟢 সবুজ":"🟢 Green","🔵 নীল":"🔵 Blue","🌸 গোলাপি":"🌸 Pink","🟣 বেগুনি":"🟣 Purple",
+  "হলুদ":"Yellow","সবুজ":"Green","নীল":"Blue","গোলাপি":"Pink","বেগুনি":"Purple",
   "📎 ছবি বা PDF ফাইল সংযুক্ত করুন":"📎 Attach photos or PDF files",
   "একাধিক ছবি বা ফাইল নির্বাচন করতে পারবেন।":"You can select multiple photos or files.",
   "⏰ Reminder তারিখ ও সময়":"⏰ Reminder date and time",
@@ -3637,11 +3641,24 @@ function getPocketLanguage(){
   return ["bn","hi","en"].includes(value)?value:"bn";
  }catch(e){return "bn";}
 }
+function pocketNumberLocale(){
+ const lang=getPocketLanguage();
+ return lang==="hi"?"hi-IN":lang==="en"?"en-IN":"bn-BD";
+}
 function pocketTranslateValue(value,lang){
  const original=String(value ?? "");
  const match=original.match(/^(\\s*)([\\s\\S]*?)(\\s*)$/);
  const prefix=match?match[1]:"", source=match?match[2]:original, suffix=match?match[3]:"";
  if(!source) return original;
+ // Dashboard category chips contain a changing note count, so translate the
+ // category name separately while preserving the live count.
+ const categoryMatch=source.match(/^(.+?)(:\s*)([0-9০-৯,]+)$/);
+ if(categoryMatch){
+  const translatedCategory=pocketTranslateValue(categoryMatch[1],lang);
+  const count=Number(categoryMatch[3].replace(/[০-৯]/g,d=>String("০১২৩৪৫৬৭৮৯".indexOf(d))));
+  const formatted=Number.isFinite(count)?count.toLocaleString(lang==="hi"?"hi-IN":lang==="en"?"en-IN":"bn-BD"):categoryMatch[3];
+  return prefix+translatedCategory+categoryMatch[2]+formatted+suffix;
+ }
  let result=source;
  if(!lang || lang==="bn") {
   for(const code of ["hi","en"]){
