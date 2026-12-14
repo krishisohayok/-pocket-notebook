@@ -3677,7 +3677,7 @@ function pocketNumberLocale(){
 }
 function pocketTranslateValue(value,lang){
  const original=String(value ?? "");
- const match=original.match(/^(\\s*)([\\s\\S]*?)(\\s*)$/);
+ const match=original.match(/^(\s*)([\s\S]*?)(\s*)$/);
  const prefix=match?match[1]:"", source=match?match[2]:original, suffix=match?match[3]:"";
  if(!source) return original;
  // Dashboard category chips contain a changing note count, so translate the
