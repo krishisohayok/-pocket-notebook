@@ -2280,7 +2280,7 @@ function editNote(id){
 }
 
 async function deleteNote(id){
- if(!confirm("নোটটি Trash-এ পাঠাবেন?"))return;
+ if(!confirm(pocketTranslateValue("নোটটি Trash-এ পাঠাবেন?",getPocketLanguage())))return;
  const note=allNotes.find(x=>String(x.id)===String(id));
  if(!note)return;
  const updated={...note,deleted_at:new Date().toISOString(),_offlinePending:true};
@@ -2317,7 +2317,7 @@ async function restoreNote(id){
 }
 
 async function permanentDelete(id){
- if(!confirm("এই নোটটি চিরতরে মুছে ফেলবেন? এটি আর ফিরিয়ে আনা যাবে না।"))return;
+ if(!confirm(pocketTranslateValue("এই নোটটি চিরতরে মুছে ফেলবেন? এটি আর ফিরিয়ে আনা যাবে না।",getPocketLanguage())))return;
  const store=readOfflineStore();
  if(String(id).startsWith("local-")){
   store.pendingCreates=(store.pendingCreates || []).filter(x=>String(x.id)!==String(id));
@@ -3631,6 +3631,32 @@ Object.assign(POCKET_I18N.en, {
   "সফলভাবে": "Successfully",
   "— উপরের ID-টি চেপে ধরে কপি করুন।": "— Press and hold the ID above to copy it."
  });
+// Additional exact labels and native confirmation prompts for all app languages.
+Object.assign(POCKET_I18N.hi, {
+  "নোটটি Trash-এ পাঠাবেন?": "क्या नोट को Trash में भेजें?",
+  "গোপনীয়তা নীতি": "गोपनीयता नीति",
+  "প্রাইভেসি পলিসি": "गोपनीयता नीति",
+  "শর্তাবলী": "नियम और शर्तें",
+  "টার্মস & কন্ডিশন": "नियम और शर्तें",
+  "Offers দেখুন": "ऑफ़र देखें",
+  "বিজ্ঞাপন দেখুন": "विज्ञापन देखें",
+  "🎁 Offers / বিজ্ঞাপন": "🎁 ऑफ़र / विज्ञापन",
+  "ইচ্ছা হলে এখানে চাপ দিয়ে অফার দেখতে পারেন। বিজ্ঞাপনটি আলাদা পেজে খুলবে।": "चाहें तो यहाँ दबाकर ऑफ़र देख सकते हैं। विज्ञापन अलग पेज में खुलेगा।",
+  "এই লিংকে বিজ্ঞাপন থাকতে পারে। ফিরে আসতে আগের ট্যাব বন্ধ করুন।": "इस लिंक में विज्ञापन हो सकता है। वापस आने के लिए पिछला टैब बंद करें।"
+});
+Object.assign(POCKET_I18N.en, {
+  "নোটটি Trash-এ পাঠাবেন?": "Move this note to Trash?",
+  "গোপনীয়তা নীতি": "Privacy Policy",
+  "প্রাইভেসি পলিসি": "Privacy Policy",
+  "শর্তাবলী": "Terms & Conditions",
+  "টার্মস & কন্ডিশন": "Terms & Conditions",
+  "Offers দেখুন": "View offers",
+  "বিজ্ঞাপন দেখুন": "View ads",
+  "🎁 Offers / বিজ্ঞাপন": "🎁 Offers / Ads",
+  "ইচ্ছা হলে এখানে চাপ দিয়ে অফার দেখতে পারেন। বিজ্ঞাপনটি আলাদা পেজে খুলবে।": "Tap here if you wish to view offers. The advertisement will open on a separate page.",
+  "এই লিংকে বিজ্ঞাপন থাকতে পারে। ফিরে আসতে আগের ট্যাব বন্ধ করুন।": "This link may contain advertising. Close the previous tab to return."
+});
+
 function pocketLanguageKey(userId){
  return "pocket_language_"+(userId || "guest");
 }
